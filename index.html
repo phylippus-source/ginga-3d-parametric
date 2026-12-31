@@ -167,7 +167,7 @@ var PARAMS=[
   ["rabinhoComp","antenas","Comprimento do rabinho",35,180,1,104,"%","A ponta enrolada depois da cintura."],
   ["asaTam","asas","Tamanho das asas",55,135,1,106,"%","As quatro, sempre — é trava."],
   ["asaAbertura","asas","Abertura das asas",0,100,1,68,"","0 = recolhidas, 100 = leque erguido."],
-  ["vitralCelulas","asas","Células do vitral",3,14,1,8,"","Divisões de chumbo em cada folha."],
+  ["vitralCelulas","asas","Células do vitral",3,8,1,5,"","Peças grandes e poucas, como manda o cânone."],
   ["neonForca","asas","Força do neon",0,100,1,66,"%","Brilho do vitral e dos contornos."],
   ["equilibrio","asas","Equilíbrio ciano ↔ rosa",-100,100,1,0,"","Negativo puxa pro ciano, positivo pro rosa."],
   ["coracaoTam","luz","Tamanho do coração",45,180,1,104,"%","Coração de vitral no peito."],
@@ -189,7 +189,7 @@ var PRESETS=[
   {name:"Calma no grimório",values:{inclinacao:16,sorriso:42,olhos:96,lampadaBrilho:65,asaAbertura:42,coracaoPulso:38}},
   {name:"Trabalhando",values:{inclinacao:22,sorriso:14,olhos:90,olhoDist:106,lampadaBrilho:100,neonForca:84,coracaoPulso:66}},
   {name:"Careta pro Kura",values:{lingua:88,sorriso:94,olhos:124,rubor:84,asaAbertura:90,asaTam:114,lampadaBrilho:100,equilibrio:24}},
-  {name:"Majestosa vitral",values:{escala:104,halo:124,asaTam:124,asaAbertura:94,vitralCelulas:12,neonForca:96,coracaoTam:128,antenaComp:128,cabeloVolume:120,brilhoBloom:80}},
+  {name:"Majestosa vitral",values:{escala:104,halo:124,asaTam:124,asaAbertura:94,vitralCelulas:8,neonForca:96,coracaoTam:128,antenaComp:128,cabeloVolume:120,brilhoBloom:80}},
   {name:"Sonolenta no balanço",values:{olhos:38,sorriso:30,inclinacao:26,lampadaBrilho:28,asaAbertura:24,coracaoPulso:24,rubor:62,luzCena:74}}
 ];
 
@@ -875,7 +875,7 @@ function build(){
     tip.rotation.x=Math.PI;body.add(tip);
   });
 
-  /* quatro asas folha-vitral em leque atrás dos ombros */
+  /* quatro asas folha-vitral nascendo da cintura, quase no bumbum; nunca dos ombros */
   var wingTex=stainedTexture(bloco(rng,4*CANON.vitralCelulas+3*90),Math.round(P.vitralCelulas),P.equilibrio);
   stats.celulas=Math.round(P.vitralCelulas)*4;
   var wingMat=new THREE.MeshPhysicalMaterial({map:wingTex,emissive:0xffffff,emissiveMap:wingTex,
@@ -891,9 +891,9 @@ function build(){
     var w=new THREE.Mesh(geo,wingMat);w.renderOrder=4;
     if(side<0)w.scale.x=-1;
     var pivot=new THREE.Group();
-    pivot.position.set(side*0.20,up(hipY)+(upperWing?0.78:0.42)*tronco,-0.32);
-    var openA=lerp(-0.05,0.78,P.asaAbertura/100);
-    pivot.rotation.z=side*(upperWing?openA:openA-0.72);
+    pivot.position.set(side*0.16,up(hipY)+(upperWing?0.30:0.10)*tronco,-0.38);
+    var openA=lerp(0.02,0.92,P.asaAbertura/100);
+    pivot.rotation.z=side*(upperWing?openA:openA-0.86);
     pivot.rotation.y=side*-0.42;
     pivot.add(w);
     var outlinePts=shape.getPoints(44).map(function(p){return [side*p.x,p.y,0.035];});
@@ -901,8 +901,13 @@ function build(){
     if(P.equilibrio<-25)neonCol=cyanNeon;
     var rim=tube(outlinePts.concat([outlinePts[0]]),0.017,neonCol,72);
     rim.castShadow=false;rim.renderOrder=5;pivot.add(rim);
-    var vein=tube([[0,0,0.035],[side*L*0.5,0,0.04],[side*L*0.97,0,0.035]],0.013,darkMetal,20);
-    vein.castShadow=false;pivot.add(vein);
+    [-0.30,0,0.30].forEach(function(vy){
+      var vein=tube([[0,0,0.035],[side*L*0.5,vy*W*0.72,0.04],[side*L*0.96,vy*W*0.30,0.035]],
+        vy===0?0.016:0.011,vy===0?neonCol:darkMetal,20);
+      vein.castShadow=false;vein.renderOrder=5;pivot.add(vein);
+    });
+    var root=mesh(new THREE.SphereGeometry(0.075,14,10),neonCol,0,0,0.02);
+    root.scale.set(1.25,0.8,0.7);root.castShadow=false;pivot.add(root);
     upper.add(pivot);
     anim.wings.push({pivot:pivot,side:side,baseY:pivot.rotation.y,phase:upperWing?0:0.7});
   }
