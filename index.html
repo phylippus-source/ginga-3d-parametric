@@ -783,11 +783,12 @@ function build(){
   /* corpo: vestido sino com barra de pétalas, gola, coração de vitral */
   var body=new THREE.Group();swing.add(body);anim.body=body;
   var tronco=P.tronco/100,hipY=0.55,shoulderY=hipY+0.92*tronco;
+  var topoTronco=hipY+1.12*tronco,vaoCabeca=0.14; /* sem pescoço: entre tronco e cabeça só o vão e o cabo */
   var upper=new THREE.Group();upper.position.set(0,hipY,0);
   upper.rotation.x=P.inclinacao*Math.PI/180;body.add(upper);
   var up=function(y){return y-hipY;};
 
-  var prof=[[0.03,-0.10],[0.58,-0.08],[0.84,0.02],[0.86,0.16],[0.68,0.38],[0.46,0.58],[0.39,0.80],[0.41,1.02],[0.37,1.22],[0.27,1.38],[0.15,1.48],[0.13,1.54]]
+  var prof=[[0.03,-0.10],[0.58,-0.08],[0.84,0.02],[0.86,0.16],[0.68,0.38],[0.46,0.58],[0.39,0.80],[0.40,0.94],[0.34,1.04],[0.20,1.10],[0.01,1.12]]
     .map(function(p){return new THREE.Vector2(p[0],p[1]*tronco);});
   upper.add(addOutline(mesh(new THREE.LatheGeometry(prof,48),dress,0,up(hipY),0)));
   for(var pet=0;pet<16;pet++){
@@ -803,13 +804,10 @@ function build(){
   belt.rotation.x=Math.PI/2;belt.position.y=up(hipY)+0.82*tronco;upper.add(belt);
   var beltGem=mesh(new THREE.OctahedronGeometry(0.07),cyanNeon,0,up(hipY)+0.82*tronco,0.42);
   upper.add(beltGem);
-  var collar=new THREE.Mesh(new THREE.TorusGeometry(0.21,0.065,12,36),toon(0xf2e7d5));
-  collar.rotation.x=Math.PI/2-0.25;collar.position.set(0,up(hipY)+1.44*tronco,0.03);
-  collar.scale.set(1,1,0.8);upper.add(collar);
   var nBio=Math.round(P.biolum*0.5);
   var rBio=bloco(rng,3*Math.round(CANON.biolum*0.5));
   for(var b=0;b<nBio;b++){
-    var ba=rBio()*Math.PI*2,by=0.14+rBio()*1.1,br=lerp(0.80,0.36,by/1.3);
+    var ba=rBio()*Math.PI*2,by=0.14+rBio()*0.88,br=lerp(0.80,0.36,by/1.3);
     var dot=mesh(new THREE.SphereGeometry(0.017+rBio()*0.014,8,8),
       emissiveMat(b%3===0?0xff8fc0:0x7df2ff,1.0),
       Math.cos(ba)*br,up(hipY)+by*tronco,Math.sin(ba)*br);
@@ -910,8 +908,9 @@ function build(){
   }
   makeWing(-1,true);makeWing(1,true);makeWing(-1,false);makeWing(1,false);
   /* cabeça esculpida: queixo afunilado, orelhas pontudas */
-  var headR=0.78*P.cabeca/100,headY=shoulderY+headR*0.94;
-  var head=new THREE.Group();head.position.set(0,up(headY),0.03);upper.add(head);anim.head=head;
+  var headR=0.78*P.cabeca/100,headY=topoTronco+vaoCabeca+headR*1.04;
+  var gancho=new THREE.Group();gancho.position.set(0,up(headY)+headR*0.88,0.03+headR*0.45);upper.add(gancho);anim.head=gancho;
+  var head=new THREE.Group();head.position.set(0,-headR*0.88,-headR*0.45);gancho.add(head);
   var skullGeo=new THREE.SphereGeometry(headR,52,40);
   (function(){
     var pos=skullGeo.attributes.position;
@@ -1007,7 +1006,7 @@ function build(){
     toon(hslColor(P.matizCabelo,74,30),{vertexColors:false}),
     0,headR*0.34,-headR*0.34));
   hairBase.scale.set(1.04,0.96,1.0);head.add(hairBase);
-  var nape=addOutline(mesh(new THREE.SphereGeometry(headR*0.82*hairVol,32,24),
+  var nape=addOutline(mesh(new THREE.SphereGeometry(headR*0.82*Math.min(hairVol,1.05),32,24),
     toon(hslColor(P.matizCabelo,74,27)),0,-headR*0.28,-headR*0.55));
   nape.scale.set(1.05,0.9,0.8);head.add(nape);
 
@@ -1097,10 +1096,6 @@ function build(){
       head.add(tipGlow);
     }
   }
-  var ahoge=tube([[0,headR*1.12,-headR*0.1],[headR*0.22,headR*1.52,-headR*0.05],
-    [headR*0.55,headR*1.48,headR*0.12],[headR*0.72,headR*1.22,headR*0.2]],
-    0.034,toon(hslColor(P.matizCabelo,86,48)),24);
-  head.add(ahoge);
   /* anteninhas com pluma e lampadinha */
   [-1,1].forEach(function(side){
     var aLen=1.02*P.antenaComp/100,curve=P.antenaCurva/100;
@@ -1134,46 +1129,62 @@ function build(){
     anim.bulbs.push({bulb:bulb,sprite:haloSprite,side:side});
   });
 
-  /* cabo segmentado da cabeça ao rabinho enrolado */
-  var caboR=0.062*P.caboEspessura/100,serp=P.caboCurva/100;
-  /* a ponta escala a partir do ponto de saída: curta não dobra pra trás; no cânone nada muda */
-  var saida=[1.48+serp*0.3,up(hipY)-0.26,0.30],kCauda=P.rabinhoComp/CANON.rabinhoComp,cauda=CANON.rabinhoComp/100;
-  function ponta(p){return [0,1,2].map(function(i){return saida[i]+(p[i]-saida[i])*kCauda;});}
+  /* cabo único: topo da cabeça, contorna por trás, reaparece no início do tronco,
+     atravessa o coração, vira coluna interna e sai atrás como rabinho */
+  var caboR=0.12*P.caboEspessura/100,serp=P.caboCurva/100;
+  var hy=up(headY),hr=headR,topo=up(topoTronco),coracaoY=up(shoulderY)-0.20*tronco;
+  var zPeito=Math.min(0.36,0.45-caboR); /* passa por dentro do coração, sem furar a frente dele */
+  var saida=[0,0.22*tronco,-0.92],kCauda=P.rabinhoComp/CANON.rabinhoComp;
+  function ponta(x,y,z){return [saida[0]+(x-saida[0])*kCauda,saida[1]+(y-saida[1])*kCauda,saida[2]+(z-saida[2])*kCauda];}
   var cablePts=[
-    [0,up(headY)+headR*1.06,-headR*0.38],
-    [0.12,up(headY)+headR*0.38,-headR*1.10],
-    [0.24,up(shoulderY)-0.08,-0.64],
-    [0.44,up(hipY)+0.32,-0.56],
-    [0.88+serp*0.25,up(hipY)+0.04,-0.16],
+    [0,hy+hr*0.88,0.03+hr*0.45], /* centro do topo */
+    [0,hy+hr*1.55,0.03+hr*0.52],
+    [hr*0.18,hy+hr*2.00,hr*0.10], /* arco visível de frente, como na 2D */
+    [hr*0.55,hy+hr*1.80,-hr*0.45],
+    [hr*0.55,hy+hr*0.95,-hr*1.05],
+    [hr*0.20,hy-hr*0.10,-hr*1.10],
+    [0,hy-hr*0.90,-hr*0.60],
+    [0,topo+vaoCabeca*0.55,0.02],
+    [0,topo+0.01,0.22],
+    [0,up(shoulderY)-0.02*tronco,zPeito+0.03],
+    [0,coracaoY,zPeito],
+    [0,0.50*tronco,0.22],
+    [0,0.30*tronco,-0.25],
     saida,
-    ponta([1.98*cauda+serp*0.2,up(hipY)-0.76,0.54]),
-    ponta([2.06*cauda,up(hipY)-1.30*cauda,0.60]),
-    ponta([1.74*cauda,up(hipY)-1.60*cauda,0.64])
+    ponta(0.35+serp*0.20,0.04,-1.12),
+    ponta(1.12+serp*0.20,-0.12,-0.74),
+    ponta(1.62+serp*0.15,-0.10,0.02),
+    ponta(1.86,0.24,0.30)
   ];
-  var cableCurve=new THREE.CatmullRomCurve3(cablePts.map(function(p){return new THREE.Vector3(p[0],p[1],p[2]);}));
-  var cable=new THREE.Mesh(new THREE.TubeGeometry(cableCurve,72,caboR,12,false),
-    toon(0xffffff,{map:STRIPES}));
+  var cableCurve=new THREE.CatmullRomCurve3(cablePts.map(function(p){return new THREE.Vector3(p[0],p[1],p[2]);}),false,"centripetal");
+  var cable=new THREE.Mesh(new THREE.TubeGeometry(cableCurve,160,caboR,12,false),
+    toon(0xd9a84e));
   cable.castShadow=true;upper.add(addOutline(cable));
-  var nSeg=Math.round(P.caboSeg);stats.aneis=nSeg;
-  var ringMats=[cyanNeon,pinkNeon,gold,violetNeon];
+  var nSeg=Math.round(P.caboSeg)*3;stats.aneis=nSeg;
+  var azul=toon(0x2f6fd6),rosa=toon(0xd66aa8),ringMats=[azul,cyanNeon,azul,pinkNeon,azul,violetNeon,rosa];
+  var ringGeo=new THREE.TorusGeometry(caboR*0.99,caboR*0.16,8,22);
   for(var cs=0;cs<nSeg;cs++){
-    var ct=(cs+0.5)/nSeg,pos=cableCurve.getPoint(ct),tan=cableCurve.getTangent(ct);
-    var ring=new THREE.Mesh(new THREE.TorusGeometry(caboR*1.24,caboR*0.36,8,22),ringMats[cs%4]);
+    var ct=(cs+0.5)/nSeg,pos=cableCurve.getPointAt(ct),tan=cableCurve.getTangentAt(ct);
+    if(pos.z>0.25&&Math.abs(pos.y-coracaoY)<hs*0.95){stats.aneis--;continue;} /* dentro do coração */
+    var ring=new THREE.Mesh(ringGeo,ringMats[cs%7]);
     ring.position.copy(pos);
     ring.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),tan);
     upper.add(ring);
   }
-  var tipStar=mesh(new THREE.OctahedronGeometry(0.13),pinkNeon,cablePts[8][0],cablePts[8][1]-0.10,cablePts[8][2]);
-  tipStar.scale.set(0.7,1.5,0.7);upper.add(tipStar);anim.tip=tipStar;
-  for(var tf=0;tf<5;tf++){
-    var ta=tf/5*Math.PI*2;
-    var tPetal=mesh(new THREE.SphereGeometry(0.055,10,8),toon(0xff8fc0),
-      cablePts[8][0]+Math.cos(ta)*0.10,cablePts[8][1]+0.02+Math.sin(ta)*0.06,cablePts[8][2]);
-    tPetal.scale.z=0.5;upper.add(tPetal);
+  /* mecha luminosa na ponta (sem sorteio, pra não mexer no resto da cena) */
+  var fim=cablePts[cablePts.length-1],tufo=new THREE.Group();
+  tufo.position.set(fim[0],fim[1],fim[2]);upper.add(tufo);anim.tip=tufo;
+  var tufoMats=[toon(hslColor(P.matizCabelo,84,56),{vertexColors:true}),toon(hslColor(205,88,62),{vertexColors:true})];
+  for(var tf=0;tf<16;tf++){
+    var tu=tf*2.39996,td=new THREE.Vector3(Math.cos(tu)*0.62,0.35+(tf%5)*0.17,Math.sin(tu)*0.62).normalize();
+    var fiapo=new THREE.Mesh(lockGeo,tufoMats[tf%2]);
+    fiapo.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),td);
+    fiapo.scale.set(0.42,0.24+(tf%3)*0.05,0.42);
+    tufo.add(fiapo);
   }
-  var tipGlow2=new THREE.Sprite(new THREE.SpriteMaterial({map:GLOW,color:0xff5fa2,
-    transparent:true,opacity:0.65,depthWrite:false,blending:THREE.AdditiveBlending}));
-  tipGlow2.scale.set(0.55,0.55,1);tipGlow2.position.copy(tipStar.position);upper.add(tipGlow2);
+  var tipGlow2=new THREE.Sprite(new THREE.SpriteMaterial({map:GLOW,color:0x53ecff,
+    transparent:true,opacity:0.6,depthWrite:false,blending:THREE.AdditiveBlending}));
+  tipGlow2.scale.set(0.62,0.62,1);tipGlow2.position.y=0.10;tufo.add(tipGlow2);
 
   var nFF=Math.round(P.vagalumes);stats.vagalumes=nFF;
   if(nFF>0){
