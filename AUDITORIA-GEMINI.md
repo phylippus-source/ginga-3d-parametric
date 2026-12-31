@@ -281,35 +281,35 @@ Estimativas baseadas em GPU mobile tile-based típica Adreno/Mali com WebGL2 e H
 - Gravidade: Alta
 - Evidência: ~605 draw calls no pass principal + ~250 em sombra. Já usa InstancedMesh nas 306 mechas de cabelo (1081, 1145), mas instancia centenas de Mesh/Sprite individuais, muitos recriando BufferGeometry e Material idênticos em loops: 178–208 objetos nos cipós (52–82 folhas, 72 esferas de flores + 12 materiais, 54 esferas/materiais de glicínias), 54–96 anéis do cabo, 54 ticks/estrelas do halo, 31–50 pontos de bioluminescência, 30 fios + até 30 sprites no cabelo, 26 sprites bokeh (26 materiais), 16 pétalas do vestido e 16 fiapos da cauda. Em mobile, >150–200 draw calls/quadro já gargalam o driver CPU/WebGL.
 - Correção mínima: converter para InstancedMesh (com instanceColor) os 4 maiores grupos — folhas dos cipós, flores/glicínias, anéis do cabo e ticks/estrelas do halo; compartilhar geometrias unitárias e materiais por cor (corta ~350–400 draw calls).
-- Status: pendente.
+- Status: corrigido na branch `correcao/p1-p5` (sem merge). Folhas/flores/glicínias/centros dos cipós, anéis do cabo, ticks/estrelas do halo, pétalas da barra, bioluminescência e fiapos do tufo viraram InstancedMesh. Medição mesmo cenário (360×740, DPR 2, SwiftShader, cânone): draw calls 885 → 353 (−60%), objetos 624 → 286, geometrias 379 → 172.
 
 ### P2 — Shadow map 1024×1024 re-renderizado a 15 FPS mesmo com cena estática
 - Local: `index.html:258–259, 292, 577, 582, 589, 829, 838–853, 1322`
 - Gravidade: Alta
 - Evidência: `if((quadro++%2)===0)renderer.shadowMap.needsUpdate=true;` (1322) roda incondicionalmente, mesmo com `motionOn=false` e sem arrasto, reprocessando ~250 meshes (incluindo folhas, pétalas minúsculas e 126 esferas de flores/glicínias) num mapa 1024×1024 a cada 2 quadros.
 - Correção mínima: atualizar `shadowMap.needsUpdate` apenas com movimento ativo (cadência menor, ex. a cada 4–6 quadros) ou após `build()`; desativar `castShadow` em folhas, flores, glicínias, pétalas e detalhes pequenos; reduzir mapSize para 512×512 em telas < 768 px.
-- Status: pendente.
+- Status: corrigido na branch `correcao/p1-p5`. Shadow map 512×512 em tela < 768 px, atualização só com movimento a cada 4 quadros ou após build/slider direto; folhas, flores, glicínias, pétalas e detalhes não lançam mais sombra (castShadow 263 → 69).
 
 ### P3 — Regeneração total em 34 de 38 parâmetros
 - Local: `index.html:330–517, 649–653, 675–1275, 1370–1374`
 - Gravidade: Alta
 - Evidência: apenas 4 parâmetros evitam `build()`. Arrastar escala, inclinacao, asaAbertura, neonForca ou sorriso dispara a cada 60 ms (1373) descarte e recriação completa da cena + repintura síncrona no CPU de 6 canvases (2× 640×640, 512×512, 640×320, 2× 256×320) e upload de ~7,7 MB (com mipmaps) para a GPU.
 - Correção mínima: (1) mover escala, inclinacao, asaAbertura e neonForca para atualização direta em `PARAMETROS_SEM_REGENERAR`; (2) cachear as 4 texturas procedurais por chave de dependência (semente, corpoTom, vitralCelulas, equilibrio); (3) subir debounce de 60 ms para 120–160 ms no `input`, ou reconstruir no `change` para parâmetros pesados.
-- Status: pendente.
+- Status: corrigido na branch `correcao/p1-p5`. escala, inclinacao, asaAbertura e neonForca aplicam direto sem build(); texturas dress/páginas/olhos/vitral cacheadas por dependência (fluxo do rng preservado); debounce 60 → 140 ms. Build mediano no cenário de medição: 177 → 75 ms (cache quente).
 
 ### P4 — preserveDrawingBuffer:true penaliza todo frame em GPU tile-based
 - Local: `index.html:255, 1492–1493`
 - Gravidade: Média
 - Evidência: força cópia do framebuffer a cada frame em Adreno/Mali/Apple, sendo útil só na exportação PNG — onde `btnPng` já chama `renderizarCena()` imediatamente antes de `toBlob()` (1492–1493).
 - Correção mínima: remover `preserveDrawingBuffer:true` do WebGLRenderer (255) e manter `renderizarCena()` imediatamente antes de `toBlob()` no mesmo tick.
-- Status: pendente.
+- Status: corrigido na branch `correcao/p1-p5`. preserveDrawingBuffer removido; PNG já renderizava no mesmo tick do toBlob.
 
 ### P5 — Loop animate() roda continuamente em segundo plano ou com cena parada
 - Local: `index.html:1288–1329`
 - Gravidade: Média
 - Evidência: sem pausa via `document.visibilitychange`; com `motionOn === false` e `controls.autoRotate === false`, continua renderizando o composer completo 30 vezes por segundo sem alteração de câmera nem de cena.
 - Correção mínima: pausar `requestAnimationFrame` quando `document.hidden === true` (retomando ao voltar) e só renderizar quando movimento, autoRotate, interação de câmera (evento `change` do OrbitControls) ou `build()` marcarem flag dirty.
-- Status: pendente.
+- Status: corrigido na branch `correcao/p1-p5`. Aba oculta para o rAF (visibilitychange retoma); cena parada sem autoRotate só renderiza quando algo marca cenaSuja (câmera, slider, resize, build).
 
 ### P6 — Custo de fillrate e VRAM do UnrealBloomPass em mobile
 - Local: `index.html:300–307, 1277–1281, 1341–1342`
