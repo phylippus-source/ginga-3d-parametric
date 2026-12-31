@@ -355,21 +355,21 @@ Estimativas baseadas em GPU mobile tile-based típica Adreno/Mali com WebGL2 e H
 - Gravidade: Alta
 - Evidência: instrução depende de gestos multiponto/trajetória (“Arraste a cena pra girar. Pinça aproxima.”), sem botões de aproximar/afastar nem `controls.listenToKeyEvents`, violando WCAG 2.5.1 (Nível A) no mobile sem scroll wheel; `#gl` e o `<canvas>` não expõem `role` nem `aria-label`.
 - Correção mínima: botões de toque único + / − (zoom) na seção Câmera, ajustando a distância dentro de `[minDistance, maxDistance]`; `role="img"` + `aria-label="Cena 3D interativa da Ginga"` no `<canvas>`.
-- Status: pendente.
+- Status: aplicado na branch `correcao/u1-u3` (2026-12-31), aguardando conferência do Phylippus e merge.
 
 ### U2 — Estouro horizontal da .barra em 320 px ou fonte ampliada
 - Local: `index.html:42–45, 113–119`
 - Gravidade: Alta
 - Evidência: `.barra` sem `flex-wrap: wrap` e `.seg button` com `white-space: nowrap`; estimativa em 320 px (300 px úteis) soma mínima ~336 px a 15 px, maior com zoom de fonte, provocando overflow horizontal (WCAG 1.4.10).
 - Correção mínima: `flex-wrap: wrap` em `.barra`, `min-width: 0` em `.seg` e quebra/expansão (`flex: 1 1 auto`) de `.barra .primary` ao envolver.
-- Status: pendente.
+- Status: aplicado na branch `correcao/u1-u3` (2026-12-31), aguardando conferência do Phylippus e merge.
 
 ### U3 — .doca sticky cobre quase toda a tela em paisagem estreita
 - Local: `index.html:21, 26, 91–97`
 - Gravidade: Alta
 - Evidência: 2 colunas só em `(orientation:landscape) and (min-width:560px)`, mas desativar sticky só cobre `(max-height:520px) and (orientation:portrait)`; em paisagem < 560 px a `.doca` ocupa ~308 px estimados (~96% da viewport); em retrato 667 px no modo “Com a 2D” com `#aviso`, ~423 px (~63%), restando ~244 px para 38 sliders.
 - Correção mínima: remover `and (orientation:portrait)` da regra de 97 (`@media(max-height:520px){.doca{position:static;}}`) e teto retrato do `#stage` em `clamp(210px, 38svh, 420px)`.
-- Status: pendente.
+- Status: aplicado na branch `correcao/u1-u3` (2026-12-31), aguardando conferência do Phylippus e merge.
 
 ### U4 — Live regions iniciam com display:none
 - Local: `index.html:49, 87, 121, 151–157, 186, 1327, 1536–1537`

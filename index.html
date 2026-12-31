@@ -23,7 +23,7 @@
   .legendas{display:none;font-size:13px;text-align:center;color:var(--ink);}
   .legendas span{flex:1;padding:5px 4px;}
   #stageWrap.lado .legendas{display:flex;}
-  #stage{display:flex;height:clamp(240px,46vh,520px);height:clamp(240px,46svh,520px);}
+  #stage{display:flex;height:clamp(210px,38vh,420px);height:clamp(210px,38svh,420px);}
   #gl{flex:1 1 0;min-width:0;position:relative;touch-action:none;cursor:grab;}
   #gl:active{cursor:grabbing}
   #gl canvas{display:block;width:100%;height:100%;}
@@ -39,10 +39,10 @@
   [aria-pressed="true"] .marca::before{content:"✓ ";}
   :focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 6px var(--violet);}
 
-  .barra{display:flex;gap:8px;margin-top:8px;}
-  .seg{display:flex;gap:6px;flex:1 1 auto;}
+  .barra{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;}
+  .seg{display:flex;gap:6px;flex:1 1 auto;min-width:0;}
   .seg button{flex:1;padding:8px 4px;white-space:nowrap;}
-  .barra .primary{flex:0 0 auto;}
+  .barra .primary{flex:1 1 auto;}
   #aviso{margin:6px 2px 0;font-size:14px;}
   #aviso:empty{margin:0;}
   #aviso.ok{color:#8ff0c2;}
@@ -94,7 +94,7 @@
     #stage{height:max(200px,calc(100vh - 150px));height:max(200px,calc(100svh - 150px));}
     #controles h2:first-child{margin-top:4px;}
   }
-  @media(max-height:520px) and (orientation:portrait){.doca{position:static;}}
+  @media(max-height:520px){.doca{position:static;}}
 </style>
 </head>
 <body>
@@ -139,7 +139,11 @@
       <button type="button" id="btnSpin" aria-pressed="true"><span class="marca" aria-hidden="true"></span>Girar sozinho</button>
       <button type="button" id="btnMotion" aria-pressed="true"><span class="marca" aria-hidden="true"></span>Movimento</button>
     </div>
-    <p class="nota">Arraste a cena pra girar. Pinça aproxima.</p>
+    <div class="par" role="group" aria-label="Zoom da câmera" style="margin-top:8px">
+      <button type="button" id="btnZoomIn" aria-label="Aproximar a câmera">Aproximar +</button>
+      <button type="button" id="btnZoomOut" aria-label="Afastar a câmera">Afastar −</button>
+    </div>
+    <p class="nota">Arraste a cena pra girar. Pinça ou os botões Aproximar/Afastar ajustam o zoom.</p>
 
     <h2>Ajustes</h2>
     <div id="params"></div>
@@ -268,6 +272,8 @@ if(renderer){
   renderer.toneMapping=THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure=1.0;
   if("outputColorSpace" in renderer&&THREE.SRGBColorSpace)renderer.outputColorSpace=THREE.SRGBColorSpace;
+  renderer.domElement.setAttribute("role","img");
+  renderer.domElement.setAttribute("aria-label","Cena 3D interativa da Ginga");
   glHost.appendChild(renderer.domElement);
   renderer.domElement.addEventListener("webglcontextlost",function(e){
     e.preventDefault();
@@ -1509,6 +1515,17 @@ function setCam(x,y,z){
 }
 document.getElementById("btnFront").addEventListener("click",function(){setCam(0,2.68,camDist);});
 document.getElementById("btnSide").addEventListener("click",function(){setCam(camDist,2.83,0.6);});
+function ajustarZoomCamera(fator){
+  var alvo=controls?controls.target:new THREE.Vector3(0,ALVO,0);
+  var deslocamento=camera.position.clone().sub(alvo);
+  var minima=controls?controls.minDistance:3.0;
+  var maxima=controls?controls.maxDistance:15;
+  var distancia=clamp(deslocamento.length()*fator,minima,maxima);
+  camera.position.copy(alvo).add(deslocamento.setLength(distancia));
+  if(controls)controls.update();else camera.lookAt(alvo);
+}
+document.getElementById("btnZoomIn").addEventListener("click",function(){ajustarZoomCamera(0.8);});
+document.getElementById("btnZoomOut").addEventListener("click",function(){ajustarZoomCamera(1.25);});
 function baixar(blob,nome){
   var url=URL.createObjectURL(blob),a=document.createElement("a");
   a.href=url;a.download=nome;document.body.appendChild(a);a.click();a.remove();
