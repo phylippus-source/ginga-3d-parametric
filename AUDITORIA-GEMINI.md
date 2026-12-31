@@ -470,42 +470,42 @@ Estimativas baseadas em GPU mobile tile-based típica Adreno/Mali com WebGL2 e H
 - Gravidade: Alta
 - Evidência: cânone define capa marrom com costura amarela, tela rosa-lilás com florais via stylus e saquinho de sementes; código gera capa/lombada roxas (0x3a1c4e/0x4a2566, 774, 804) sem costura, páginas pergaminho (#fdf6e0, 386) sem tela, sem saquinho, pena de ave medieval (`quill` 919–927).
 - Correção mínima: capa marrom-couro com costura tracejada amarela, página/painel como tela emissiva rosa-lilás com florais luminosos, saquinho de sementes no lado esquerdo, stylus fino metálico com ponta luminosa no lugar da pena.
-- Status: pendente.
+- Status: aplicado na branch `correcao/f5-f10` (31/12/2026): capa marrom-couro com costura tracejada amarela, tela rosa-lilás emissiva com florais luminosos, saquinho de sementes na tela esquerda, stylus metálico de ponta luminosa no lugar da pena. Aguardando olho do Phylippus/Poládiô, sem merge.
 
 ### F6 — Olhos facetados: cor fiel, formato anime e plano reto
 - Local: `index.html:333–339, 371–378, 1019–1038`
 - Gravidade: Alta
 - Evidência: sem heterocromia e facetas violeta/azul corretas, mas `almond()` (333–339), traço `lineWidth=15` com gatinho (371–375), tubos `lid` (1026–1031) e `brow` (1032–1038) impõem olho anime maquiado; `PlaneGeometry` reto (1020) destaca do rosto na lateral.
 - Correção mínima: máscara oval arredondada preenchendo a órbita, contorno fino sem gatinho, remover `lid`, suavizar/ocultar `brow` no CANON, calota esférica curvada aderente ao crânio.
-- Status: pendente.
+- Status: aplicado na branch `correcao/f5-f10` (31/12/2026): máscara oval arredondada preenchendo a órbita, contorno fino sem gatinho, tubo de pálpebra removido, sobrancelha suave, calota curvada aderente ao crânio no lugar do plano reto. Aguardando olho do Phylippus/Poládiô, sem merge.
 
 ### F7 — Asas na cintura, mas raízes enterradas e nervuras sem neon
 - Local: `index.html:466–485, 978, 985–991`
 - Gravidade: Alta
 - Evidência: altura da cintura correta (978), mas z = -0.38 fica 0.36–0.47 dentro do vestido sino (0.68–0.86); só nervura central recebe `neonCol`, secundárias usam `darkMetal` (990); `stainedTexture` (474–485) fragmenta o vitral contra "peças grandes e poucas".
 - Correção mínima: com tronco ajustado (F1), pivot na superfície dorsal da cintura, `neonCol` ciano/rosa em todas as nervuras (988–991), menos divisões transversais, núcleo branco quente + halo no vitral.
-- Status: pendente.
+- Status: aplicado na branch `correcao/f5-f10` (31/12/2026): raiz da asa na superfície dorsal da cintura (z −0,38 → −0,29), nervura central e secundárias em tubo neon ciano/rosa, vitral com uma só divisão transversal, núcleo branco quente reforçado e menos fragmentação. Aguardando olho do Phylippus/Poládiô, sem merge.
 
 ### F8 — Antenas com plumas inventadas e lampadinhas sem núcleo branco
 - Local: `index.html:1168–1192`
 - Gravidade: Alta
 - Evidência: cores de lado corretas (ciano esquerda da imagem, rosa direita), mas laço `pl = 0..4` (1177–1182) fixa 5 folhas por antena, inexistentes no cânone; lampadinhas (1184–1186) sem núcleo interno branco quente.
 - Correção mínima: remover laço `plume` (1177–1182), segmentação discreta na haste fina, esfera interna branca emissiva (`bulbR*0.45`, 0xffffff) em cada lampadinha translúcida.
-- Status: pendente.
+- Status: aplicado na branch `correcao/f5-f10` (31/12/2026): plumas removidas, haste fina segmentada mantida, núcleo interno branco quente (0,45 do raio) dentro de cada lampadinha translúcida. Aguardando olho do Phylippus/Poládiô, sem merge.
 
 ### F9 — Queixo afunilado anime e boca aberta com língua no CANON
 - Local: `index.html:212, 998–1008, 1051–1056`
 - Gravidade: Média
 - Evidência: `skullGeo` afunila queixo (`f = 1 - 0.30*pow(-t,1.6)`, 1003) contra "cabeça redonda"; CANON com `sorriso = 62` (212) dispara `smileT > 0.45` (1051), boca aberta com língua contra "boca pequena, expressão base calma".
 - Correção mínima: afunilamento quase esférico (0.30 → 0.08); abertura de boca só em expressões extremas (`smileT > 0.80` ou `lingua > 3`), CANON com boca pequena fechada.
-- Status: pendente.
+- Status: aplicado na branch `correcao/f5-f10` (31/12/2026): afunilamento do queixo 0,30 → 0,08 (cabeça redonda), boca menor, abertura só com sorriso > 0,80 e CANON com sorriso 38 de boca pequena fechada. Aguardando olho do Phylippus/Poládiô, sem merge.
 
 ### F10 — Coração de vitral sem facetas
 - Local: `index.html:889–902`
 - Gravidade: Média
 - Evidência: `heartOuter`/`heartInner` são extrusões lisas de cor sólida (0xc2185b/0xff7ab0), sem lapidação/facetas rosa-vermelho da folha de vistas.
 - Correção mínima: textura procedural de vitral facetado rosa-rubi com brilho central branco quente e linhas finas, ou geometria facetada (`flatShading: true`).
-- Status: pendente.
+- Status: aplicado na branch `correcao/f5-f10` (31/12/2026): extrusões com `flatShading` e menos segmentos, gemas octaédricas facetadas rosa-rubi sobre a face e núcleo branco quente central. Aguardando olho do Phylippus/Poládiô, sem merge.
 
 ### F11 — Ruído visual elevado em cipós e cenário
 - Local: `index.html:720–766, 836–854`

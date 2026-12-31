@@ -207,7 +207,7 @@ var PARAMS=[
   ["cabeloBrilho","cabelo","Brilho de energia",0,100,1,74,"%","Pontinhas acesas no pixie."],
   ["olhos","cabeca","Tamanho dos olhos",35,155,1,112,"%","Olhos facetados ocupando a órbita inteira."],
   ["olhoDist","cabeca","Distância entre os olhos",60,140,1,100,"%",""],
-  ["sorriso","cabeca","Sorriso",-60,100,1,62,"","Negativo vira boquinha preocupada."],
+  ["sorriso","cabeca","Sorriso",-60,100,1,38,"","Negativo vira boquinha preocupada."],
   ["lingua","cabeca","Língua pra fora",0,100,1,0,"%","A careta clássica."],
   ["antenaComp","cabeca","Comprimento das antenas",35,170,1,104,"%",""],
   ["antenaCurva","cabeca","Curvatura das antenas",0,100,1,62,"","Quanto elas arqueiam pros lados."],
@@ -352,11 +352,9 @@ function canvasTex(w,h,draw){
 function eyeTexture(rng,hue){
   return canvasTex(256,320,function(x){
     x.clearRect(0,0,256,320);
-    function almond(){
+    function almond(){ /* máscara oval arredondada preenchendo a órbita, sem ponta de gatinho */
       x.beginPath();
-      x.moveTo(14,168);
-      x.bezierCurveTo(48,58,152,20,242,150);
-      x.bezierCurveTo(200,258,82,290,14,168);
+      x.ellipse(128,160,112,140,0,0,Math.PI*2);
       x.closePath();
     }
     almond();
@@ -390,26 +388,20 @@ function eyeTexture(rng,hue){
     x.beginPath();x.ellipse(92,96,20,30,-0.42,0,Math.PI*2);x.fill();
     x.beginPath();x.arc(164,218,10,0,Math.PI*2);x.fill();
     x.restore();
-    x.strokeStyle="#241040";x.lineCap="round";x.lineWidth=15;
-    x.beginPath();x.moveTo(14,170);
-    x.bezierCurveTo(48,58,152,20,242,150);x.stroke();
-    x.lineWidth=10;
-    x.beginPath();x.moveTo(234,142);x.quadraticCurveTo(252,124,254,100);x.stroke();
-    x.strokeStyle="rgba(70,34,110,.8)";x.lineWidth=6;
-    x.beginPath();x.moveTo(28,198);
-    x.bezierCurveTo(90,280,192,264,234,168);x.stroke();
+    x.strokeStyle="rgba(36,16,64,.85)";x.lineCap="round";x.lineWidth=5;
+    x.beginPath();x.ellipse(128,160,110,138,0,0,Math.PI*2);x.stroke();
   });
 }
 
-/* página do grimório: botânica desenhada, pauta de feitiço, moldura dupla */
+/* tela do grimório Witchpedia: rosa-lilás emissiva, florais luminosos desenhados com stylus */
 function pageTexture(rng,flip){
   var tex=canvasTex(640,640,function(x){
     var g=x.createRadialGradient(320,300,80,320,320,470);
-    g.addColorStop(0,"#fdf6e0");g.addColorStop(0.75,"#f6ead0");g.addColorStop(1,"#e7d3a8");
+    g.addColorStop(0,"#f9dcf4");g.addColorStop(0.75,"#f0bde9");g.addColorStop(1,"#dd9bdc");
     x.fillStyle=g;x.fillRect(0,0,640,640);
-    x.strokeStyle="rgba(120,90,50,.65)";x.lineWidth=3;x.strokeRect(30,30,580,580);
+    x.strokeStyle="rgba(150,70,150,.55)";x.lineWidth=3;x.strokeRect(30,30,580,580);
     x.lineWidth=1.2;x.strokeRect(44,44,552,552);
-    x.strokeStyle="rgba(96,76,50,.55)";x.lineWidth=2.6;x.lineCap="round";
+    x.strokeStyle="rgba(255,255,255,.75)";x.shadowColor="rgba(255,120,220,.9)";x.shadowBlur=7;x.lineWidth=2.6;x.lineCap="round";
     for(var r=0;r<8;r++){
       var y=92+r*34,x0=76+rng()*36,len=330+rng()*140;
       x.beginPath();
@@ -420,7 +412,7 @@ function pageTexture(rng,flip){
       x.stroke();
     }
     function plant(cx,cy,h,lean){
-      x.strokeStyle="rgba(64,96,58,.9)";x.lineWidth=3.4;
+      x.strokeStyle="rgba(190,60,170,.9)";x.lineWidth=3.4;
       x.beginPath();x.moveTo(cx,cy);
       x.quadraticCurveTo(cx+lean*0.4,cy-h*0.55,cx+lean,cy-h);x.stroke();
       for(var i=0;i<6;i++){
@@ -440,7 +432,7 @@ function pageTexture(rng,flip){
       x.beginPath();x.arc(fx,fy-14,7,0,Math.PI*2);x.stroke();
     }
     plant(140,596,168,26);plant(492,596,206,-30);plant(318,606,122,10);
-    x.strokeStyle="rgba(150,90,170,.75)";x.lineWidth=2.2;
+    x.strokeStyle="rgba(255,255,255,.9)";x.lineWidth=2.2;
     for(var i2=0;i2<18;i2++){
       var sx=64+rng()*512,sy=60+rng()*380,sr=4+rng()*7;
       x.beginPath();
@@ -448,7 +440,7 @@ function pageTexture(rng,flip){
       x.moveTo(sx-sr,sy);x.lineTo(sx+sr,sy);
       x.stroke();
     }
-    x.strokeStyle="rgba(120,90,50,.5)";x.lineWidth=2;
+    x.strokeStyle="rgba(170,80,180,.65)";x.lineWidth=2;
     x.beginPath();x.arc(540,120,34,0,Math.PI*2);x.stroke();
     x.beginPath();x.arc(540,120,24,0,Math.PI*2);x.stroke();
     for(var q=0;q<12;q++){
@@ -481,7 +473,7 @@ function stainedTexture(rng,cells,equilibrio){
       x.lineTo((i+1)*w+(rng()*36-18),0);x.lineTo((i+1)*w,320);
       x.closePath();x.fill();
       var g=x.createRadialGradient(i*w+w/2,130,4,i*w+w/2,130,w*0.95);
-      g.addColorStop(0,"rgba(255,255,255,.55)");g.addColorStop(1,"rgba(255,255,255,0)");
+      g.addColorStop(0,"rgba(255,246,230,.8)");g.addColorStop(1,"rgba(255,246,230,0)");
       x.fillStyle=g;x.fillRect(i*w,0,w,320);
     }
     x.strokeStyle="rgba(16,18,52,.85)";x.lineCap="round";
@@ -491,17 +483,17 @@ function stainedTexture(rng,cells,equilibrio){
       x.quadraticCurveTo(i3*w+14,160,i3*w,320);x.stroke();
     }
     x.lineWidth=3.5;
-    for(var r=1;r<4;r++){
+    for(var r=1;r<2;r++){ /* uma só divisão transversal: peças grandes e poucas */
       x.beginPath();x.moveTo(0,r*80);
       x.quadraticCurveTo(320,r*80-34,640,r*80);x.stroke();
     }
     x.strokeStyle="rgba(255,255,255,.5)";x.lineWidth=2.4;
-    for(var v=0;v<7;v++){
+    for(var v=0;v<5;v++){
       x.beginPath();x.moveTo(8,160);
-      x.quadraticCurveTo(300,160+(v-3)*44,632,160+(v-3)*30);x.stroke();
+      x.quadraticCurveTo(300,160+(v-2)*52,632,160+(v-2)*36);x.stroke();
     }
     x.fillStyle="rgba(255,255,255,.95)";
-    for(var s=0;s<90;s++){
+    for(var s=0;s<36;s++){
       x.beginPath();x.arc(rng()*640,rng()*320,0.8+rng()*2.4,0,Math.PI*2);x.fill();
     }
   });
@@ -801,13 +793,19 @@ function build(){
     halo.position.set(0,2.0,-1.5);swing.add(halo);anim.halo=halo;
   }
 
-  /* grimório: capa com cantoneiras, bloco de páginas, folhas curvas desenhadas */
+  /* grimório Witchpedia: capa marrom-couro com costura amarela, tela rosa-lilás curva */
   var book=new THREE.Group();book.rotation.x=0.05;swing.add(book);
   var bt=P.grimorioTam/100,open=P.grimorioAbertura/100;
   [-1,1].forEach(function(side){
     var pivot=new THREE.Group();pivot.rotation.z=side*lerp(0.01,0.13,open);book.add(pivot);
-    var cover=addOutline(mesh(new THREE.BoxGeometry(2.5*bt,0.10,2.42*bt),toon(0x3a1c4e),side*1.25*bt,-0.16,0));
+    var cover=addOutline(mesh(new THREE.BoxGeometry(2.5*bt,0.10,2.42*bt),toon(0x6b4423),side*1.25*bt,-0.16,0));
     pivot.add(cover);
+    var costuraPts=[[side*0.14*bt,-0.105,-1.08*bt],[side*2.36*bt,-0.105,-1.08*bt],
+      [side*2.36*bt,-0.105,1.08*bt],[side*0.14*bt,-0.105,1.08*bt],[side*0.14*bt,-0.105,-1.08*bt]]
+      .map(function(q){return new THREE.Vector3(q[0],q[1],q[2]);});
+    var costura=new THREE.Line(new THREE.BufferGeometry().setFromPoints(costuraPts),
+      new THREE.LineDashedMaterial({color:0xf2c230,dashSize:0.09,gapSize:0.06}));
+    costura.computeLineDistances();pivot.add(costura);
     var block=mesh(new THREE.BoxGeometry(2.36*bt,0.17,2.28*bt),toon(0xe9d9b4),side*1.18*bt,-0.045,0);
     pivot.add(block);
     for(var ln=0;ln<4;ln++){
@@ -826,7 +824,8 @@ function build(){
       pp.setY(vi,lift);
     }
     pageGeo.computeVertexNormals();
-    var page=new THREE.Mesh(pageGeo,toon(0xffffff,{map:pageTexture(rng,side<0),side:THREE.DoubleSide}));
+    var telaTex=pageTexture(rng,side<0);
+    var page=new THREE.Mesh(pageGeo,toon(0xffffff,{map:telaTex,emissive:0xffffff,emissiveMap:telaTex,emissiveIntensity:0.38,side:THREE.DoubleSide}));
     page.position.set(side*1.17*bt,0.055,0);
     page.castShadow=true;page.receiveShadow=true;pivot.add(page);
     [[2.44,1.15],[2.44,-1.15]].forEach(function(cn){
@@ -836,7 +835,7 @@ function build(){
     var clasp=mesh(new THREE.BoxGeometry(0.10,0.06,0.36),gold,side*2.48*bt,-0.08,0);
     pivot.add(clasp);
   });
-  var spine=mesh(new THREE.CylinderGeometry(0.13,0.13,2.36*bt,18),toon(0x4a2566),0,-0.13,0);
+  var spine=mesh(new THREE.CylinderGeometry(0.13,0.13,2.36*bt,18),toon(0x5a3a1e),0,-0.13,0);
   spine.rotation.x=Math.PI/2;book.add(spine);
   [-0.8,0,0.8].forEach(function(z){
     var band=new THREE.Mesh(new THREE.TorusGeometry(0.135,0.022,8,24),gold);
@@ -845,6 +844,19 @@ function build(){
   var ribbon=mesh(new THREE.BoxGeometry(0.13,0.02,1.5*bt),toon(0xc22a5e),0.35*bt,0.10,0.55*bt);
   ribbon.rotation.y=0.35;book.add(ribbon);
   book.add(mesh(new THREE.OctahedronGeometry(0.10),pinkNeon,0,0.06,1.18*bt));
+  /* saquinho de sementes sobre a tela esquerda, como no cânone 2D */
+  var saquinho=new THREE.Group();
+  var bolsa=addOutline(mesh(new THREE.SphereGeometry(0.30,20,16),toon(0xb08d57),0,0,0));
+  bolsa.scale.set(1,0.82,0.92);saquinho.add(bolsa);
+  var gargalo=mesh(new THREE.CylinderGeometry(0.13,0.19,0.20,14),toon(0x9a7a4a),0,0.27,0);
+  saquinho.add(gargalo);
+  var amarra=new THREE.Mesh(new THREE.TorusGeometry(0.145,0.028,8,22),toon(0x6b4423));
+  amarra.rotation.x=Math.PI/2;amarra.position.y=0.20;saquinho.add(amarra);
+  [[-0.07,0.40,0.03],[0.06,0.42,-0.04],[0,0.44,0.08]].forEach(function(sd){
+    var semente=mesh(new THREE.SphereGeometry(0.055,10,8),toon(0x7a5a34),sd[0],sd[1],sd[2]);
+    semente.scale.set(1,1.35,0.7);semente.rotation.z=sd[0]*4;saquinho.add(semente);
+  });
+  saquinho.position.set(-1.62*bt,0.30,0.52*bt);saquinho.rotation.y=0.4;book.add(saquinho);
 
   /* cipós do balanço: caule grosso, espiral de luz, folhas, flores, glicínias */
   var vineMat=toon(0x2e5d33),leafMats=[toon(0x3f9e57),toon(0x2e7d6b),toon(0x57b368)];
@@ -916,18 +928,26 @@ function build(){
 
   var heartG=new THREE.Group(),hs=0.20*P.coracaoTam/100;
   var heartOuter=new THREE.Mesh(
-    new THREE.ExtrudeGeometry(heartShape(hs),{depth:0.07,bevelEnabled:true,bevelThickness:0.035,bevelSize:0.028,bevelSegments:3,curveSegments:28}),
-    phys(0xc2185b,0.18,{emissive:0x8e0e46,emissiveIntensity:0.26,clearcoat:1}));
+    new THREE.ExtrudeGeometry(heartShape(hs),{depth:0.07,bevelEnabled:true,bevelThickness:0.035,bevelSize:0.028,bevelSegments:1,curveSegments:12}),
+    phys(0xc2185b,0.18,{emissive:0x8e0e46,emissiveIntensity:0.26,clearcoat:1,flatShading:true}));
   heartOuter.castShadow=true;heartG.add(addOutline(heartOuter));
   var heartInner=new THREE.Mesh(
-    new THREE.ExtrudeGeometry(heartShape(hs*0.48),{depth:0.05,bevelEnabled:true,bevelThickness:0.02,bevelSize:0.016,bevelSegments:2,curveSegments:22}),
-    phys(0xff7ab0,0.2,{emissive:0xe04a8a,emissiveIntensity:0.32,clearcoat:1}));
+    new THREE.ExtrudeGeometry(heartShape(hs*0.48),{depth:0.05,bevelEnabled:true,bevelThickness:0.02,bevelSize:0.016,bevelSegments:1,curveSegments:10}),
+    phys(0xff7ab0,0.2,{emissive:0xe04a8a,emissiveIntensity:0.32,clearcoat:1,flatShading:true}));
   heartInner.position.z=0.075;heartG.add(heartInner);
   var heartPts=heartShape(hs*1.02).getPoints(40).map(function(p){return [p.x,p.y,0.10];});
   var heartTrim=tube(heartPts.concat([heartPts[0]]),0.014,gold,72);
   heartTrim.castShadow=false;heartG.add(heartTrim);
   var heartSpark=new THREE.Sprite(new THREE.SpriteMaterial({map:GLOW,color:0xff8fc0,transparent:true,opacity:0.32,depthWrite:false,blending:THREE.AdditiveBlending}));
   heartSpark.scale.set(0.55,0.55,1);heartSpark.position.z=0.16;heartG.add(heartSpark);
+  /* lapidação do vitral: gemas facetadas e núcleo branco quente no centro */
+  [[-0.45,0.28,0xff4d8d],[0.45,0.28,0xe0115f],[-0.30,-0.25,0xff7ab0],[0.30,-0.25,0xc2185b],[0,-0.62,0xff4d8d]].forEach(function(gm){
+    var gema=new THREE.Mesh(new THREE.OctahedronGeometry(hs*0.20),
+      phys(gm[2],0.12,{emissive:gm[2],emissiveIntensity:0.45,clearcoat:1,flatShading:true}));
+    gema.scale.z=0.45;gema.position.set(gm[0]*hs,gm[1]*hs,0.115);heartG.add(gema);
+  });
+  var heartCore=mesh(new THREE.SphereGeometry(hs*0.16,14,10),emissiveMat(0xfff3e0,1.6),0,0.02,0.14);
+  heartCore.castShadow=false;heartG.add(heartCore);
   heartG.position.set(0,up(shoulderY)-0.20*tronco,0.27);heartG.rotation.x=-0.10;
   upper.add(heartG);anim.heart=heartG;
 
@@ -947,15 +967,16 @@ function build(){
     for(var fg=-1;fg<=1;fg++)
       upper.add(limb([ha[0]+fg*0.055,ha[1]-0.03,ha[2]+0.15],[ha[0]+fg*0.072,ha[1]-0.055,ha[2]+0.28],0.023,exoClaro));
   });
-  var quill=new THREE.Group();
-  quill.add(limb([0,0,0],[0.15,0.40,-0.04],0.015,toon(0xf2ead8)));
-  var feather=new THREE.Mesh(leafGeo,toon(0xb98cff));
-  feather.position.set(0.13,0.34,-0.05);feather.rotation.z=1.15;feather.scale.set(1.25,1.5,1);
-  quill.add(feather);
-  var feather2=new THREE.Mesh(leafGeo,toon(0x53c8ec));
-  feather2.position.set(0.10,0.28,-0.07);feather2.rotation.z=1.45;feather2.scale.set(1.0,1.2,1);
-  quill.add(feather2);
-  quill.position.set(0.52,up(hipY)+0.12,0.72);quill.rotation.z=-0.45;upper.add(quill);
+  /* stylus fino metálico de ponta luminosa desenhando os florais na tela */
+  var stylus=new THREE.Group();
+  stylus.add(limb([0,0,0],[0.16,0.44,-0.05],0.016,std(0xc9d2e0,0.25,0.9)));
+  var stylusTip=mesh(new THREE.ConeGeometry(0.028,0.10,12),pinkNeon,0.005,-0.035,0.002);
+  stylusTip.rotation.z=2.79;stylusTip.castShadow=false;stylus.add(stylusTip);
+  var stylusRing=new THREE.Mesh(new THREE.TorusGeometry(0.026,0.010,8,18),gold);
+  stylusRing.position.set(0.115,0.315,-0.036);stylusRing.rotation.x=Math.PI/2.3;stylus.add(stylusRing);
+  var stylusGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:GLOW,color:0xff8fc0,transparent:true,opacity:0.55,depthWrite:false,blending:THREE.AdditiveBlending}));
+  stylusGlow.scale.set(0.22,0.22,1);stylusGlow.position.set(0,-0.05,0.02);stylus.add(stylusGlow);
+  stylus.position.set(0.52,up(hipY)+0.12,0.72);stylus.rotation.z=-0.45;upper.add(stylus);
 
   /* pernas e tarsos pontudos pendurados na borda do livro */
   [-1,1].forEach(function(side){
@@ -990,7 +1011,7 @@ function build(){
     var w=new THREE.Mesh(geo,wingMat);w.renderOrder=4;
     if(side<0)w.scale.x=-1;
     var pivot=new THREE.Group();
-    pivot.position.set(side*0.16,up(hipY)+(upperWing?0.30:0.10)*tronco,-0.38);
+    pivot.position.set(side*0.14,up(hipY)+(upperWing?0.30:0.10)*tronco,-0.29); /* raiz na superfície dorsal da cintura, fora do tronco */
     var openA=lerp(0.02,0.92,P.asaAbertura/100);
     pivot.rotation.z=side*(upperWing?openA:openA-0.86);
     pivot.rotation.y=side*-0.42;
@@ -1002,7 +1023,7 @@ function build(){
     rim.castShadow=false;rim.renderOrder=5;pivot.add(rim);
     [-0.30,0,0.30].forEach(function(vy){
       var vein=tube([[0,0,0.035],[side*L*0.5,vy*W*0.72,0.04],[side*L*0.96,vy*W*0.30,0.035]],
-        vy===0?0.016:0.011,vy===0?neonCol:darkMetal,20);
+        vy===0?0.016:0.013,neonCol,20); /* nervura central e secundárias em tubo neon */
       vein.castShadow=false;vein.renderOrder=5;pivot.add(vein);
     });
     var root=mesh(new THREE.SphereGeometry(0.075,14,10),neonCol,0,0,0.02);
@@ -1022,9 +1043,9 @@ function build(){
       var x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i);
       var t=y/headR;
       if(t<0){
-        var f=1-0.30*Math.pow(-t,1.6);
-        x*=f;z*=1-0.16*Math.pow(-t,1.6);
-        y*=1.04;
+        var f=1-0.08*Math.pow(-t,1.6); /* cabeça redonda, sem queixo afunilado anime */
+        x*=f;z*=1-0.05*Math.pow(-t,1.6);
+        y*=1.01;
       }
       if(z>0)z*=0.96;
       pos.setXYZ(i,x,y,z);
@@ -1034,41 +1055,42 @@ function build(){
   var skull=addOutline(mesh(skullGeo,skin,0,0,0));
   skull.scale.set(0.97,1.0,0.94);head.add(skull);
 
-  /* rosto liso: olhos facetados, sobrancelhas e boca; sem nariz, sem rubor */
+  /* rosto liso: olhos facetados ovais em calota, sobrancelha suave e boca pequena; sem nariz, sem rubor */
   var eyeS=P.olhos/100,eyeDist=headR*0.375*P.olhoDist/100;
   [-1,1].forEach(function(side){
     var eyeW=headR*0.54*eyeS,eyeH=headR*0.66*eyeS;
-    var eye=new THREE.Mesh(new THREE.PlaneGeometry(eyeW,eyeH),
+    var eyeGeo=new THREE.PlaneGeometry(eyeW,eyeH,16,16);
+    var ep=eyeGeo.attributes.position; /* calota curvada aderente ao crânio, sem plano reto destacando na lateral */
+    for(var ei=0;ei<ep.count;ei++){
+      var ex=ep.getX(ei)/(eyeW/2),ey=ep.getY(ei)/(eyeH/2);
+      ep.setZ(ei,-(ex*ex+ey*ey)*headR*0.055);
+    }
+    eyeGeo.computeVertexNormals();
+    var eye=new THREE.Mesh(eyeGeo,
       new THREE.MeshBasicMaterial({map:eyeTexture(rng,262),transparent:true,depthWrite:false}));
     if(side<0)eye.scale.x=-1;
-    eye.position.set(side*eyeDist,-headR*0.03,headR*0.865);
+    eye.position.set(side*eyeDist,-headR*0.03,headR*0.885);
     eye.rotation.set(-0.04,side*0.20,side*-0.05);
     eye.renderOrder=6;head.add(eye);
-    var lidPts=[];
-    for(var li=0;li<=10;li++){
-      var lt=li/10,la=Math.PI*(0.10+lt*0.80);
-      lidPts.push([side*eyeDist+Math.cos(la)*eyeW*0.52,headR*0.06+Math.sin(la)*eyeH*0.52,headR*0.85]);
-    }
-    var lid=tube(lidPts,0.013,toon(hslColor(280,55,32)),24);
-    lid.castShadow=false;head.add(lid);
+    /* sem tubo de pálpebra/delineado: olho facetado ocupa a órbita inteira */
     var browPts=[];
     for(var bi=0;bi<=8;bi++){
       var bt2=bi/8;
       browPts.push([side*(eyeDist-eyeW*0.34+bt2*eyeW*0.72),
         headR*0.40+Math.sin(bt2*Math.PI)*headR*0.055,headR*0.84]);
     }
-    var brow=tube(browPts,0.016,toon(hslColor(P.matizCabelo,68,36)),18);
+    var brow=tube(browPts,0.009,toon(hslColor(P.matizCabelo,45,52)),18); /* sobrancelha suave, sem maquiagem anime */
     brow.castShadow=false;head.add(brow);
   });
   var smileT=P.sorriso/100,mouthPts=[];
   for(var mi=0;mi<=14;mi++){
     var mt=mi/14,ma=Math.PI*(1.10+mt*0.80);
-    mouthPts.push([Math.cos(ma)*headR*0.185,
+    mouthPts.push([Math.cos(ma)*headR*0.15,
       -headR*0.42+Math.sin(ma)*headR*0.14*smileT+headR*0.07,headR*0.865]);
   }
   var mouth=tube(mouthPts,0.019,toon(0x9e2a52),28);
   mouth.castShadow=false;head.add(mouth);
-  if(smileT>0.45){
+  if(smileT>0.80){ /* boca aberta só em sorriso extremo; CANON calmo de boca pequena fechada */
     var openMouth=mesh(new THREE.SphereGeometry(headR*0.085,16,12),toon(0x7a1c42),0,-headR*0.50,headR*0.845);
     openMouth.scale.set(1.15,0.72,0.4);head.add(openMouth);
     var lipTongue=mesh(new THREE.SphereGeometry(headR*0.055,12,10),toon(0xff8fb8),0,-headR*0.535,headR*0.86);
@@ -1180,7 +1202,7 @@ function build(){
       head.add(tipGlow);
     }
   }
-  /* anteninhas com pluma e lampadinha */
+  /* anteninhas segmentadas sem pluma, lampadinha com núcleo branco quente */
   [-1,1].forEach(function(side){
     var aLen=1.02*P.antenaComp/100,curve=P.antenaCurva/100;
     var base=[side*headR*0.34,headR*0.98,-headR*0.08];
@@ -1193,18 +1215,13 @@ function build(){
       var ring=new THREE.Mesh(new THREE.TorusGeometry(0.034,0.012,8,18),side<0?cyanNeon:pinkNeon);
       ring.position.set(rp[0],rp[1],rp[2]);ring.rotation.x=Math.PI/2.4;head.add(ring);
     }
-    for(var pl=0;pl<5;pl++){
-      var plume=new THREE.Mesh(leafGeo,toon(pl%2?0x53c8ec:0xff8fc0));
-      var pt2=0.55+pl*0.11;
-      plume.position.set(lerp(mid[0],end[0],pt2),lerp(mid[1],end[1],pt2),mid[2]-0.02);
-      plume.rotation.z=side*(0.7+pl*0.16);
-      plume.scale.set(0.75,0.9,1);
-      head.add(plume);
-    }
     var bulbCol=side<0?0x35e0ff:0xff5fa2,bulbR=0.105*P.lampadaTam/100;
     var bulb=new THREE.Mesh(new THREE.SphereGeometry(bulbR,24,18),
-      phys(bulbCol,0.14,{emissive:bulbCol,emissiveIntensity:0.4+P.lampadaBrilho/100*1.25,clearcoat:1}));
+      phys(bulbCol,0.14,{emissive:bulbCol,emissiveIntensity:0.4+P.lampadaBrilho/100*1.25,clearcoat:1,transparent:true,opacity:0.82}));
     bulb.position.set(end[0],end[1]+bulbR*0.65,end[2]);head.add(bulb);
+    var bulbCore=mesh(new THREE.SphereGeometry(bulbR*0.45,16,12),emissiveMat(0xfff6e8,1.8),
+      end[0],end[1]+bulbR*0.65,end[2]);
+    bulbCore.castShadow=false;head.add(bulbCore);
     var cap=mesh(new THREE.CylinderGeometry(bulbR*0.45,bulbR*0.6,bulbR*0.7,14),gold,end[0],end[1]-bulbR*0.15,end[2]);
     head.add(cap);
     var haloSprite=new THREE.Sprite(new THREE.SpriteMaterial({map:GLOW,color:bulbCol,
