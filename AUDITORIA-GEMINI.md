@@ -412,3 +412,111 @@ Estimativas baseadas em GPU mobile tile-based típica Adreno/Mali com WebGL2 e H
 - Evidência: `#btnRandom` (`.secundario`) sem `width: 100%`, encolhido sob o grid de presets; `.pular` com `top: -80px` pode aparecer com fonte do sistema muito grande.
 - Correção mínima: `width: 100%` em `.secundario`; `transform: translateY(-200%)` em `.pular`, com `transform: none` em `:focus`.
 - Status: pendente.
+
+## Checkpoint 5 — Fidelidade à personagem (código × cânone × referências visuais)
+
+- Data: 2026-12-31
+- Escopo visual: `DESCRICAO-CANONICA-GINGA.md`, `REFERENCIAS.md`, `ESPECIFICACAO.md` e 4 imagens enviadas (balanço Witchpedia, cena com Kura, folha de vistas, pose clássica do avatar). `ginga-2d-oficial.jpg` e `ginga-folha-de-vistas-cabeca-pendurada.jpg` não vieram avulsas; cabeça pendurada aferida pela especificação textual canônica de 31/12/2026. Arte dos quatro ignorada.
+- Status geral: pendente de decisão/aplicação item a item.
+- **Observação do Phylippus (31/12/2026): a inspiração no método e na beleza do trabalho de Andrew Dizenzo e no anime chibi 3D é escolha estética dele, não erro automático. O cânone 2D continua sendo a identidade da Ginga; o 3D é bancada de comparação. Achados abaixo que tratam traços chibi/anime como divergência devem ser lidos com esse filtro, e a decisão final de cada item é do Phylippus (e do Poládiô, dono da personagem).**
+
+### Matriz de aderência às travas canônicas
+
+| Trava canônica | Status no `index.html` | Diagnóstico sintético |
+|---|---|---|
+| Sem pescoço / cabeça desconectada | Parcial | Não cria cilindro de pescoço, mas o vão é exíguo (0.14), o cabo cruza o eixo do pescoço (z = 0.02) e a esfera `nape` fecha a leitura por trás |
+| Cabeça pendurada pelo cabo único → coração → coluna → cauda luminosa | Divergente | Cabo único chega ao rabinho com mecha luminosa, mas sai deslocado, desvia +0.55·hr para a direita, fica exposto fora da nuca/peito e não acompanha o giro da cabeça |
+| Asas (4, folha-vitral, na cintura, sem flores) | Parcial | 4 asas sem flores na cintura (0.10–0.30·tronco), mas enterradas na saia sino (z = -0.38 vs raio 0.68–0.86), nervuras laterais escuras e vitral fragmentado |
+| Rosto liso, sem nariz, sem rubor | Aprovado | Sem nariz e sem rubor no código |
+| Olhos facetados violeta/azul, sem heterocromia | Parcial | Paleta, facetas hexagonais e simetria corretas; formato anime amendoado, delineado gatinho, pálpebras/sobrancelhas pesadas e plano reto divergem |
+| Exoesqueleto pequeno de placas simples (braços/pernas segmentados, tarsos pontudos) | Divergente | Tarsos pontudos inferiores existem, mas tronco, braços e coxas viraram vestido sino com mangas bufantes, cinto e pele humana nua |
+| Cabeça redonda (sem orelhas de elfo) e expressão base calma | Divergente | Queixo pontudo anime, orelhas de elfo pontudas inventadas e boca aberta com língua já no preset CANON |
+| Cabelo pixie de energia azul-violeta (sem bordas duras) | Divergente | Matiz correto, mas esferas + 306 cones sólidos com contorno escuro e 30 fios longos caídos |
+| Duas antenas segmentadas com lampadinhas ciano (esq.) e rosa (dir.) | Parcial | Lados das cores corretos; inventa 10 plumas de folha e omite núcleo branco aceso |
+| Coração de vitral rosa/vermelho no peito | Parcial | Presente, fixo e na paleta certa, mas sem facetas de vitral |
+| Grimório-balanço Witchpedia (marrom, costura amarela, tela rosa-lilás, saquinho, stylus) | Divergente | Capa roxa medieval, páginas de pergaminho sem tela rosa-lilás, sem saquinho de sementes e pena de ave no lugar do stylus |
+| Veredito 2D > 3D respeitado na UI | Aprovado | Cabeçalho, "Sobre este teste" e textos de veredito preservam a 2D como identidade |
+
+### F1 — Corpo de "fada em vestido sino" no lugar do exoesqueleto insetoide
+- Local: `index.html:229–230, 488–517, 863–878, 905–917, 929–934`
+- Gravidade: Crítica
+- Evidência: cânone e referências mostram corpo pequeno de exoesqueleto insetoide, placas simples azul profundo com gradientes bege/rosa/laranja, sem roupa humana, braços/pernas segmentados. Código constrói vestido sino (`LatheGeometry` até raio 0.86), 16 pétalas na barra (`hemPetal`), cinto dourado com gema (875–877), mangas bufantes com punho branco (909–912), braços superiores e coxas em pele humana lisa (`skin` 913, 931), joelheiras esféricas (932) e rótulos "vestido" (229–230).
+- Correção mínima: substituir perfil de saia (`prof` 863) por tronco/quadril esguio de placas segmentadas (r ≤ 0.36), remover `hemPetal`, `belt`, `puff`, `puffTrim`, `kneeCap`, estender exoesqueleto a braços superiores e coxas (preservando tarsos 935–945) e renomear textos de "vestido" para "exoesqueleto".
+- Status: pendente.
+
+### F2 — Trajeto do cabo único viola "sem pescoço" e descola da cabeça animada
+- Local: `index.html:858, 995–997, 1073–1075, 1195–1233, 1300`
+- Gravidade: Crítica
+- Evidência: `vaoCabeca = 0.14` (~8% da altura da cabeça) pequeno demais; `cablePts[2..5]` (1202–1205) desviam +0.55·hr e expõem cabo atrás da cabeça; `cablePts[7..9]` (1207–1209) cruzam o centro do vão (z = 0.02, recriando pescoço grosso) e saltam para fora do peito acima do coração (z = 0.48 vs raio do tronco 0.40); cabo preso em `upper` (1222) não acompanha `anim.head` (1300).
+- Correção mínima: aumentar `vaoCabeca` (~0.24–0.28), arco superior centrado (x = 0 ou desvio mínimo), trecho descendente entrando por trás da gola/início do tronco sem atravessar o vão sob o queixo, trecho topo→coração embutido no peito (z ≤ 0.28) emergindo só no coração, e desacoplar/suavizar rotação de gancho no encaixe.
+- Status: pendente.
+
+### F3 — Orelhas pontudas de elfo inventadas
+- Local: `index.html:1010–1014`
+- Gravidade: Crítica
+- Evidência: dois cones laterais de pele com interior rosa (`ear`, `inner`) em ±headR*0.99; cânone e referências não têm orelhas, cabeça redonda e lisa sob o pixie.
+- Correção mínima: remover integralmente o bloco 1010–1014.
+- Status: pendente.
+
+### F4 — Cabelo pixie de energia como massa sólida espetada
+- Local: `index.html:617–631, 1065–1167`
+- Gravidade: Crítica
+- Evidência: cânone proíbe bordas duras e massa sólida espetada; `hairBase` (1069), `nape` (1073) e 306 mechas cônicas (1081) usam `MeshToonMaterial` opaco e contorno escuro (`lockOutline` 1145–1147); 30 tubos (1150–1166) caem até -1.72·headR, além do pixie curto.
+- Correção mínima: remover `lockOutline` e contorno de `hairBase`/`nape`, migrar mechas externas para material translúcido com alpha suave nas pontas e cintilação bioluminescente, encurtar fios soltos (1153–1155) ao volume pixie.
+- Status: pendente.
+
+### F5 — Grimório-balanço Witchpedia descaracterizado
+- Local: `index.html:383–442, 770–814, 919–927`
+- Gravidade: Alta
+- Evidência: cânone define capa marrom com costura amarela, tela rosa-lilás com florais via stylus e saquinho de sementes; código gera capa/lombada roxas (0x3a1c4e/0x4a2566, 774, 804) sem costura, páginas pergaminho (#fdf6e0, 386) sem tela, sem saquinho, pena de ave medieval (`quill` 919–927).
+- Correção mínima: capa marrom-couro com costura tracejada amarela, página/painel como tela emissiva rosa-lilás com florais luminosos, saquinho de sementes no lado esquerdo, stylus fino metálico com ponta luminosa no lugar da pena.
+- Status: pendente.
+
+### F6 — Olhos facetados: cor fiel, formato anime e plano reto
+- Local: `index.html:333–339, 371–378, 1019–1038`
+- Gravidade: Alta
+- Evidência: sem heterocromia e facetas violeta/azul corretas, mas `almond()` (333–339), traço `lineWidth=15` com gatinho (371–375), tubos `lid` (1026–1031) e `brow` (1032–1038) impõem olho anime maquiado; `PlaneGeometry` reto (1020) destaca do rosto na lateral.
+- Correção mínima: máscara oval arredondada preenchendo a órbita, contorno fino sem gatinho, remover `lid`, suavizar/ocultar `brow` no CANON, calota esférica curvada aderente ao crânio.
+- Status: pendente.
+
+### F7 — Asas na cintura, mas raízes enterradas e nervuras sem neon
+- Local: `index.html:466–485, 978, 985–991`
+- Gravidade: Alta
+- Evidência: altura da cintura correta (978), mas z = -0.38 fica 0.36–0.47 dentro do vestido sino (0.68–0.86); só nervura central recebe `neonCol`, secundárias usam `darkMetal` (990); `stainedTexture` (474–485) fragmenta o vitral contra "peças grandes e poucas".
+- Correção mínima: com tronco ajustado (F1), pivot na superfície dorsal da cintura, `neonCol` ciano/rosa em todas as nervuras (988–991), menos divisões transversais, núcleo branco quente + halo no vitral.
+- Status: pendente.
+
+### F8 — Antenas com plumas inventadas e lampadinhas sem núcleo branco
+- Local: `index.html:1168–1192`
+- Gravidade: Alta
+- Evidência: cores de lado corretas (ciano esquerda da imagem, rosa direita), mas laço `pl = 0..4` (1177–1182) fixa 5 folhas por antena, inexistentes no cânone; lampadinhas (1184–1186) sem núcleo interno branco quente.
+- Correção mínima: remover laço `plume` (1177–1182), segmentação discreta na haste fina, esfera interna branca emissiva (`bulbR*0.45`, 0xffffff) em cada lampadinha translúcida.
+- Status: pendente.
+
+### F9 — Queixo afunilado anime e boca aberta com língua no CANON
+- Local: `index.html:212, 998–1008, 1051–1056`
+- Gravidade: Média
+- Evidência: `skullGeo` afunila queixo (`f = 1 - 0.30*pow(-t,1.6)`, 1003) contra "cabeça redonda"; CANON com `sorriso = 62` (212) dispara `smileT > 0.45` (1051), boca aberta com língua contra "boca pequena, expressão base calma".
+- Correção mínima: afunilamento quase esférico (0.30 → 0.08); abertura de boca só em expressões extremas (`smileT > 0.80` ou `lingua > 3`), CANON com boca pequena fechada.
+- Status: pendente.
+
+### F10 — Coração de vitral sem facetas
+- Local: `index.html:889–902`
+- Gravidade: Média
+- Evidência: `heartOuter`/`heartInner` são extrusões lisas de cor sólida (0xc2185b/0xff7ab0), sem lapidação/facetas rosa-vermelho da folha de vistas.
+- Correção mínima: textura procedural de vitral facetado rosa-rubi com brilho central branco quente e linhas finas, ou geometria facetada (`flatShading: true`).
+- Status: pendente.
+
+### F11 — Ruído visual elevado em cipós e cenário
+- Local: `index.html:720–766, 836–854`
+- Gravidade: Baixa
+- Evidência: 12 flores neon, 6 cachos de glicínias, 40 ticks + 14 estrelas no halo, 420 estrelas, 26 bokeh, lua e 34 vagalumes competindo com a silhueta, contra "linhas limpas, contraste alto, pouco ruído visual".
+- Correção mínima: cipós trançados limpos com folhas discretas, remover cachos pesados de glicínias, reduzir ruído de fundo no CANON.
+- Status: pendente.
+
+### F12 — `alt` da referência e "Sobre este teste" incompletos
+- Local: `index.html:110, 164–174`
+- Gravidade: Baixa
+- Evidência: `alt` (110) e resumo de travas (172–173) omitem ausência de pescoço, cabeça pendurada pelo cabo pelo coração, rosto sem nariz e sem heterocromia/rubor; 164 cita o pacote do Dizenzo sem distinguir método de estilo.
+- Correção mínima: atualizar `alt` e lista de travas por `DESCRICAO-CANONICA-GINGA.md`, explicitando que do Dizenzo importa-se o método paramétrico e a inspiração estética chibi 3D é escolha do Phylippus, sem virar cânone da personagem.
+- Status: pendente.
