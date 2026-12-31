@@ -225,8 +225,8 @@ var PARAMS=[
   ["coracaoTam","corpo","Tamanho do coração",45,180,1,104,"%","Coração de vitral no peito."],
   ["coracaoPulso","corpo","Pulso do coração",0,100,1,58,"%","Ritmo da batida quando o movimento está ligado."],
   ["tarsosComp","corpo","Comprimento das patas",45,180,1,104,"%","Pezinhos pontudos de inseto pendurados na borda do livro."],
-  ["biolum","corpo","Pontos de luz no vestido",0,100,1,62,"%","Pontinhos de luz no vestido."],
-  ["corpoTom","corpo","Tom do azul",0,100,1,46,"%","Vestido e pele na paleta dela."],
+  ["biolum","corpo","Pontos de luz no exoesqueleto",0,100,1,62,"%","Pontinhos de luz nas placas do exoesqueleto."],
+  ["corpoTom","corpo","Tom do azul",0,100,1,46,"%","Exoesqueleto e rosto na paleta dela."],
   ["luzCena","cena","Luz da cena",20,160,1,104,"%","Intensidade da luz principal — o que modela o volume."],
   ["brilhoBloom","cena","Brilho em volta das luzes",0,140,1,52,"%","Só o resplendor dos neons e lampadinhas."],
   ["halo","cena","Arcos atrás dela",0,135,1,100,"%","Os arcos concêntricos atrás dela."],
@@ -507,8 +507,8 @@ function stainedTexture(rng,cells,equilibrio){
   });
 }
 
-/* vestido: azul profundo com estrelas, cipós bordados e barra */
-function dressTexture(rng,tom){
+/* exoesqueleto: azul profundo, placas segmentadas e pontos de luz */
+function exoesqueletoTexture(rng,tom){
   var tex=canvasTex(512,512,function(x){
     var g=x.createLinearGradient(0,0,0,512);
     g.addColorStop(0,"hsl(248,56%,"+(26+tom*8)+"%)");
@@ -531,8 +531,12 @@ function dressTexture(rng,tom){
         x.quadraticCurveTo(vx+dir*24,ly+12,vx,ly+8);x.stroke();
       }
     }
-    x.fillStyle="rgba(217,168,78,.9)";x.fillRect(0,478,512,7);
-    x.fillStyle="rgba(255,95,162,.85)";x.fillRect(0,492,512,5);
+    /* costuras das placas: faixas bege/rosa/laranja sobre o azul profundo */
+    var placas=["rgba(242,231,213,.55)","rgba(229,106,160,.50)","rgba(240,150,80,.48)","rgba(83,200,236,.45)"];
+    for(var pl2=0;pl2<8;pl2++){
+      x.fillStyle=placas[pl2%4];x.fillRect(0,pl2*64+58,512,5);
+      x.fillStyle="rgba(10,14,44,.45)";x.fillRect(0,pl2*64+63,512,3);
+    }
   });
   tex.wrapS=THREE.RepeatWrapping;tex.repeat.x=2;
   return tex;
@@ -708,14 +712,16 @@ function build(){
   var rng=mulberry(Math.round(P.semente)*104729+7);
   world=new THREE.Group();scene.add(world);
   var swing=new THREE.Group();world.add(swing);
-  anim={swing:swing,wings:[],bulbs:[],fireflies:null,ffBase:null,heart:null,halo:null,tip:null,body:null,head:null};
+  anim={swing:swing,wings:[],bulbs:[],fireflies:null,ffBase:null,heart:null,halo:null,tip:null,body:null,head:null,cable:null};
   stats={fios:0,celulas:0,aneis:0,vagalumes:0};
 
   var esc=P.escala/100,tom=P.corpoTom/100;
   var skin=toon(hslColor(22,74,lerp(80,86,tom)));
-  var dressTex=dressTexture(rng,tom);
-  var dress=toon(0xffffff,{map:dressTex});
-  var dressSolid=toon(hslColor(242,58,lerp(17,25,tom)));
+  var exoTex=exoesqueletoTexture(rng,tom);
+  var exo=toon(0xffffff,{map:exoTex});
+  var exoAzul=toon(hslColor(242,58,lerp(17,25,tom)));
+  var exoClaro=toon(hslColor(30,62,lerp(68,76,tom)));
+  var exoRosa=toon(hslColor(330,62,lerp(62,70,tom)));
   var darkMetal=std(0x2a2f5e,0.35,0.65);
   var gold=std(0xd9a84e,0.32,0.85);
   var cyanNeon=emissiveMat(0x2ee6ff,0.55+P.neonForca/100*0.95);
@@ -881,34 +887,27 @@ function build(){
       }
     }
   });
-  /* corpo: vestido sino com barra de pétalas, gola, coração de vitral */
+  /* corpo: exoesqueleto insetoide esguio, placas segmentadas, coração de vitral */
   var body=new THREE.Group();body.position.z=0.38*bt;swing.add(body);anim.body=body; /* sentada mais para a ponta: canelas livres da borda do grimório */
   var tronco=P.tronco/100,hipY=0.55,shoulderY=hipY+0.92*tronco;
-  var topoTronco=hipY+1.12*tronco,vaoCabeca=0.14; /* sem pescoço: entre tronco e cabeça só o vão e o cabo */
+  var topoTronco=hipY+1.12*tronco,vaoCabeca=0.26; /* sem pescoço: entre tronco e cabeça só o vão e o cabo */
   var upper=new THREE.Group();upper.position.set(0,hipY,0);
   upper.rotation.x=P.inclinacao*Math.PI/180;body.add(upper);
   var up=function(y){return y-hipY;};
 
-  var prof=[[0.03,-0.10],[0.58,-0.08],[0.84,0.02],[0.86,0.16],[0.68,0.38],[0.46,0.58],[0.39,0.80],[0.40,0.94],[0.34,1.04],[0.20,1.10],[0.01,1.12]]
+  var prof=[[0.02,-0.10],[0.30,-0.08],[0.36,0.02],[0.35,0.18],[0.30,0.42],[0.27,0.62],[0.29,0.80],[0.31,0.94],[0.27,1.04],[0.16,1.10],[0.01,1.12]]
     .map(function(p){return new THREE.Vector2(p[0],p[1]*tronco);});
-  upper.add(addOutline(mesh(new THREE.LatheGeometry(prof,48),dress,0,up(hipY),0)));
-  for(var pet=0;pet<16;pet++){
-    var pa2=pet/16*Math.PI*2;
-    var hemPetal=new THREE.Mesh(leafGeo,pet%2?toon(0x1f8a8c):dressSolid);
-    hemPetal.position.set(Math.cos(pa2)*0.80,up(hipY)+0.10*tronco,Math.sin(pa2)*0.80);
-    hemPetal.rotation.set(0,-pa2,0);
-    hemPetal.rotateZ(-1.15);
-    hemPetal.scale.set(1.15,1.5,1);
-    hemPetal.castShadow=true;upper.add(hemPetal);
-  }
-  var belt=new THREE.Mesh(new THREE.TorusGeometry(0.405,0.035,10,52),gold);
-  belt.rotation.x=Math.PI/2;belt.position.y=up(hipY)+0.82*tronco;upper.add(belt);
-  var beltGem=mesh(new THREE.OctahedronGeometry(0.07),cyanNeon,0,up(hipY)+0.82*tronco,0.42);
-  upper.add(beltGem);
+  upper.add(addOutline(mesh(new THREE.LatheGeometry(prof,48),exo,0,up(hipY),0)));
+  /* anéis de placa: costuras segmentadas bege/rosa/laranja, sem cinto nem saia */
+  [[0.16,0.355,exoClaro],[0.40,0.305,exoRosa],[0.62,0.275,exoClaro],[0.84,0.30,exoRosa]].forEach(function(placa){
+    var anel=new THREE.Mesh(new THREE.TorusGeometry(placa[1],0.018,8,44),placa[2]);
+    anel.rotation.x=Math.PI/2;anel.scale.set(1,0.84,1);
+    anel.position.y=up(hipY)+placa[0]*tronco;anel.castShadow=true;upper.add(anel);
+  });
   var nBio=Math.round(P.biolum*0.5);
   var rBio=bloco(rng,3*Math.round(CANON.biolum*0.5));
   for(var b=0;b<nBio;b++){
-    var ba=rBio()*Math.PI*2,by=0.14+rBio()*0.88,br=lerp(0.80,0.36,by/1.3);
+    var ba=rBio()*Math.PI*2,by=0.14+rBio()*0.88,br=lerp(0.355,0.285,by/1.3);
     var dot=mesh(new THREE.SphereGeometry(0.017+rBio()*0.014,8,8),
       emissiveMat(b%3===0?0xff8fc0:0x7df2ff,1.0),
       Math.cos(ba)*br,up(hipY)+by*tronco,Math.sin(ba)*br);
@@ -929,25 +928,24 @@ function build(){
   heartTrim.castShadow=false;heartG.add(heartTrim);
   var heartSpark=new THREE.Sprite(new THREE.SpriteMaterial({map:GLOW,color:0xff8fc0,transparent:true,opacity:0.32,depthWrite:false,blending:THREE.AdditiveBlending}));
   heartSpark.scale.set(0.55,0.55,1);heartSpark.position.z=0.16;heartG.add(heartSpark);
-  heartG.position.set(0,up(shoulderY)-0.20*tronco,0.37);heartG.rotation.x=-0.10;
+  heartG.position.set(0,up(shoulderY)-0.20*tronco,0.27);heartG.rotation.x=-0.10;
   upper.add(heartG);anim.heart=heartG;
 
-  /* braços: manga bufante, antebraço listrado, mãozinha sobre a página */
+  /* braços segmentados de inseto: placa no ombro, antebraço listrado, garra sobre a página */
   [-1,1].forEach(function(side){
-    var sh=[side*0.38,up(shoulderY)-0.02,0.06];
-    var el=[side*0.72,up(shoulderY)-0.50*tronco,0.30];
-    var ha=[side*0.58,up(hipY)+0.12,0.64];
-    var puff=addOutline(mesh(new THREE.SphereGeometry(0.215,24,18),dressSolid,sh[0],sh[1]+0.04,sh[2]));
-    puff.scale.set(1,0.88,1);upper.add(puff);
-    var puffTrim=new THREE.Mesh(new THREE.TorusGeometry(0.15,0.028,8,28),toon(0xf2e7d5));
-    puffTrim.position.set(lerp(sh[0],el[0],0.55),lerp(sh[1],el[1],0.55),lerp(sh[2],el[2],0.55));
-    puffTrim.rotation.set(0.9,0,side*0.7);upper.add(puffTrim);
-    upper.add(addOutline(limb(sh,el,0.105,skin)));
-    upper.add(addOutline(limb(el,ha,0.088,stripeMat)));
-    var hand=mesh(new THREE.SphereGeometry(0.105,20,16),skin,ha[0],ha[1]-0.02,ha[2]+0.05);
+    var sh=[side*0.30,up(shoulderY)-0.02,0.06];
+    var el=[side*0.62,up(shoulderY)-0.50*tronco,0.30];
+    var ha=[side*0.52,up(hipY)+0.12,0.64];
+    var ombro=addOutline(mesh(new THREE.SphereGeometry(0.135,20,16),exoRosa,sh[0],sh[1]+0.02,sh[2]));
+    ombro.scale.set(1,0.9,1);upper.add(ombro);
+    upper.add(addOutline(limb(sh,el,0.095,exoClaro)));
+    var cotovelo=mesh(new THREE.SphereGeometry(0.095,16,12),exoClaro,el[0],el[1],el[2]);
+    upper.add(cotovelo);
+    upper.add(addOutline(limb(el,ha,0.082,stripeMat)));
+    var hand=mesh(new THREE.SphereGeometry(0.10,20,16),exoClaro,ha[0],ha[1]-0.02,ha[2]+0.05);
     hand.scale.set(0.9,0.6,1.25);upper.add(hand);
     for(var fg=-1;fg<=1;fg++)
-      upper.add(limb([ha[0]+fg*0.055,ha[1]-0.03,ha[2]+0.15],[ha[0]+fg*0.072,ha[1]-0.055,ha[2]+0.28],0.023,skin));
+      upper.add(limb([ha[0]+fg*0.055,ha[1]-0.03,ha[2]+0.15],[ha[0]+fg*0.072,ha[1]-0.055,ha[2]+0.28],0.023,exoClaro));
   });
   var quill=new THREE.Group();
   quill.add(limb([0,0,0],[0.15,0.40,-0.04],0.015,toon(0xf2ead8)));
@@ -957,14 +955,14 @@ function build(){
   var feather2=new THREE.Mesh(leafGeo,toon(0x53c8ec));
   feather2.position.set(0.10,0.28,-0.07);feather2.rotation.z=1.45;feather2.scale.set(1.0,1.2,1);
   quill.add(feather2);
-  quill.position.set(0.58,up(hipY)+0.12,0.72);quill.rotation.z=-0.45;upper.add(quill);
+  quill.position.set(0.52,up(hipY)+0.12,0.72);quill.rotation.z=-0.45;upper.add(quill);
 
   /* pernas e tarsos pontudos pendurados na borda do livro */
   [-1,1].forEach(function(side){
-    var hip=[side*0.26,hipY+0.04,0.40],knee=[side*0.43,hipY-0.02,1.04*bt];
-    body.add(addOutline(limb(hip,knee,0.125,skin)));
-    var kneeCap=mesh(new THREE.SphereGeometry(0.15,18,14),dressSolid,knee[0],knee[1]+0.03,knee[2]-0.07);
-    body.add(kneeCap);
+    var hip=[side*0.20,hipY+0.02,0.30],knee=[side*0.43,hipY-0.02,1.04*bt];
+    body.add(addOutline(limb(hip,knee,0.115,exoClaro)));
+    var joelho=mesh(new THREE.SphereGeometry(0.10,16,12),exoRosa,knee[0],knee[1]+0.02,knee[2]-0.04);
+    body.add(joelho);
     var tLen=1.02*P.tarsosComp/100,prev=knee;
     for(var i=0;i<7;i++){
       var t=(i+1)/7;
@@ -1013,7 +1011,7 @@ function build(){
     anim.wings.push({pivot:pivot,side:side,baseY:pivot.rotation.y,phase:upperWing?0:0.7});
   }
   makeWing(-1,true);makeWing(1,true);makeWing(-1,false);makeWing(1,false);
-  /* cabeça esculpida: queixo afunilado, orelhas pontudas */
+  /* cabeça redonda e lisa sob o pixie: sem orelhas, sem pescoço */
   var headR=0.78*P.cabeca/100,headY=topoTronco+vaoCabeca+headR*1.04;
   var gancho=new THREE.Group();gancho.position.set(0,up(headY)+headR*0.88,0.03+headR*0.45);upper.add(gancho);anim.head=gancho;
   var head=new THREE.Group();head.position.set(0,-headR*0.88,-headR*0.45);gancho.add(head);
@@ -1035,12 +1033,6 @@ function build(){
   })();
   var skull=addOutline(mesh(skullGeo,skin,0,0,0));
   skull.scale.set(0.97,1.0,0.94);head.add(skull);
-  [-1,1].forEach(function(side){
-    var ear=addOutline(mesh(new THREE.ConeGeometry(headR*0.16,headR*0.66,16),skin,side*headR*0.99,headR*0.08,-0.02));
-    ear.rotation.z=side*-1.28;ear.scale.z=0.5;head.add(ear);
-    var inner=mesh(new THREE.ConeGeometry(headR*0.085,headR*0.42,12),toon(0xff9ec4),side*headR*1.01,headR*0.09,headR*0.07);
-    inner.rotation.z=side*-1.28;inner.scale.z=0.38;head.add(inner);
-  });
 
   /* rosto liso: olhos facetados, sobrancelhas e boca; sem nariz, sem rubor */
   var eyeS=P.olhos/100,eyeDist=headR*0.375*P.olhoDist/100;
@@ -1092,12 +1084,15 @@ function build(){
   var hairVol=P.cabeloVolume/100;
   var excesso=Math.max(0,hairVol-1);
   var baseVol=1+excesso*0.42; /* volume alto expande atrás/acima, sem virar bola sobre o rosto */
-  var hairBase=addOutline(mesh(new THREE.SphereGeometry(headR*1.0*baseVol,36,28),
-    toon(hslColor(P.matizCabelo,74,30),{vertexColors:false}),
-    0,headR*(0.34+excesso*0.30),-headR*(0.34+excesso*0.62)));
+  var hairBase=mesh(new THREE.SphereGeometry(headR*1.0*baseVol,36,28),
+    toon(hslColor(P.matizCabelo,74,30),{transparent:true,opacity:0.90,
+      emissive:hslColor(P.matizCabelo,80,18),emissiveIntensity:0.35}),
+    0,headR*(0.34+excesso*0.30),-headR*(0.34+excesso*0.62));
   hairBase.scale.set(1.04+excesso*0.18,0.96,1.0);head.add(hairBase);
-  var nape=addOutline(mesh(new THREE.SphereGeometry(headR*0.82*Math.min(hairVol,1.05),28,20),
-    toon(hslColor(P.matizCabelo,74,27)),0,-headR*0.28,-headR*(0.55+excesso*0.30)));
+  var nape=mesh(new THREE.SphereGeometry(headR*0.82*Math.min(hairVol,1.05),28,20),
+    toon(hslColor(P.matizCabelo,74,27),{transparent:true,opacity:0.88,
+      emissive:hslColor(P.matizCabelo,80,16),emissiveIntensity:0.32}),
+    0,-headR*0.28,-headR*(0.55+excesso*0.30));
   nape.scale.set(1.05,0.9,0.8);head.add(nape);
 
   var lockGeo=lockGeometry();
@@ -1105,8 +1100,9 @@ function build(){
   var nFringe=34,nSide=30;
   var nLocks=nMain+nFringe+nSide;
   var locks=new THREE.InstancedMesh(lockGeo,
-    toon(0xffffff,{vertexColors:true}),nLocks);
-  locks.castShadow=false;
+    toon(0xffffff,{vertexColors:true,transparent:true,opacity:0.84,depthWrite:false,
+      emissive:hslColor(P.matizCabelo,82,22),emissiveIntensity:0.38}),nLocks);
+  locks.castShadow=false;locks.renderOrder=3;
   var dummy=new THREE.Object3D(),upVec=new THREE.Vector3(0,1,0);
   var placed=0;
   function placeLock(base,dir,len,thick,hue,light){
@@ -1139,7 +1135,7 @@ function build(){
     out.y+=dir.y>0.35?-0.05:-0.55;
     out.x*=1.35;out.z-=0.35;
     if(dir.z>0.15)out.y+=0.10;
-    var len=headR*(0.40+rng()*0.42)*Math.min(hairVol,1.22)*(dir.y>0.4?0.85:1.15);
+    var len=headR*(0.34+rng()*0.34)*Math.min(hairVol,1.22)*(dir.y>0.4?0.85:1.15);
     placeLock(base,out,len,0.55+rng()*0.55,lockHue(),27+rng()*15);
   }
   for(var fi=0;fi<nFringe;fi++){
@@ -1155,27 +1151,25 @@ function build(){
       var st=si/(nSide/2-1);
       var sbase=new THREE.Vector3(side*headR*(0.82+rng()*0.18),headR*(0.55-st*0.75),headR*(0.42-st*0.55));
       var sdir=new THREE.Vector3(side*(0.55+rng()*0.3),-0.85,0.18-st*0.3);
-      placeLock(sbase,sdir,headR*(0.55+rng()*0.45)*hairVol,0.6+rng()*0.5,lockHue(),27+rng()*15);
+      placeLock(sbase,sdir,headR*(0.42+rng()*0.32)*hairVol,0.6+rng()*0.5,lockHue(),27+rng()*15);
     }
   });
   locks.count=placed;stats.fios=placed;
   if(locks.instanceColor)locks.instanceColor.needsUpdate=true;
   head.add(locks);
-  var lockOutline=new THREE.InstancedMesh(lockGeo,outlineMat(),placed);
-  lockOutline.instanceMatrix=locks.instanceMatrix;
-  lockOutline.castShadow=false;
-  head.add(lockOutline);
+  /* sem contorno duro: pixie de energia flui translúcido, nunca massa espetada */
 
   /* fios soltos de energia com pontinha acesa */
   for(var mc=0;mc<30;mc++){
     var side2=mc%2?1:-1;
     var sx=side2*headR*(0.55+rng()*0.55),sy=headR*(0.85-rng()*0.55),sz=headR*(0.30-rng()*0.8);
     var sway=(rng()-0.5)*0.3;
-    var pts2=[[sx,sy,sz],[sx+side2*headR*0.36,sy-headR*0.22,sz+sway],
-      [sx+side2*headR*0.32,sy-headR*(0.72+rng()*0.5),sz+sway*1.6],
-      [sx+side2*headR*(0.14+rng()*0.2),sy-headR*(1.12+rng()*0.6),sz+sway*2]];
-    var strand=tube(pts2,0.022+rng()*0.014,
-      toon(hslColor(lockHue(),82,36+rng()*12)),18);
+    var pts2=[[sx,sy,sz],[sx+side2*headR*0.34,sy-headR*0.18,sz+sway],
+      [sx+side2*headR*0.30,sy-headR*(0.42+rng()*0.24),sz+sway*1.6],
+      [sx+side2*headR*(0.14+rng()*0.2),sy-headR*(0.64+rng()*0.26),sz+sway*2]];
+    var strand=tube(pts2,0.020+rng()*0.012,
+      toon(hslColor(lockHue(),82,40+rng()*12),{transparent:true,opacity:0.78,
+        emissive:hslColor(P.matizCabelo,84,26),emissiveIntensity:0.5}),18);
     strand.castShadow=false;head.add(strand);
     var sBrilho=rng(),sCor=sBrilho<CANON.cabeloBrilho/100?rng():(sBrilho*1000)%1;
     if(sBrilho<P.cabeloBrilho/100){
@@ -1219,26 +1213,34 @@ function build(){
     anim.bulbs.push({bulb:bulb,sprite:haloSprite,side:side});
   });
 
-  /* cabo único: topo da cabeça, contorna por trás, reaparece no início do tronco,
-     atravessa o coração, vira coluna interna e sai atrás como rabinho */
+  /* cabo único sem pescoço: sai do centro do topo, contorna por cima no plano
+     sagital, desce atrás da cabeça, entra por trás no início do tronco, passa
+     embutido pelo coração, vira coluna interna e sai atrás como rabinho.
+     O trecho da cabeça gira com ela (fração do giro, como gancho flexível);
+     o trecho do tronco fica ancorado no corpo. */
   var caboR=0.12*P.caboEspessura/100,serp=P.caboCurva/100;
   var hy=up(headY),hr=headR,topo=up(topoTronco),coracaoY=up(shoulderY)-0.20*tronco;
-  var zPeito=Math.min(0.36,0.45-caboR); /* passa por dentro do coração, sem furar a frente dele */
+  var zPeito=Math.min(0.27,0.40-caboR); /* embutido no peito, emerge só no coração */
   var saida=[0,0.22*tronco,-0.92],kCauda=P.rabinhoComp/CANON.rabinhoComp;
   function ponta(x,y,z){return [saida[0]+(x-saida[0])*kCauda,saida[1]+(y-saida[1])*kCauda,saida[2]+(z-saida[2])*kCauda];}
-  var cablePts=[
-    [0,hy+hr*0.88,0.03+hr*0.45], /* centro do topo */
-    [0,hy+hr*1.55,0.03+hr*0.52],
-    [hr*0.18,hy+hr*2.00,hr*0.10], /* arco visível de frente, como na 2D */
-    [hr*0.55,hy+hr*1.80,-hr*0.45],
-    [hr*0.55,hy+hr*0.95,-hr*1.05],
-    [hr*0.20,hy-hr*0.10,-hr*1.10],
-    [0,hy-hr*0.90,-hr*0.60],
-    [0,topo+vaoCabeca*0.55,0.02],
-    [0,topo+0.01,0.22],
-    [0,up(shoulderY)-0.02*tronco,zPeito+0.03],
+  var encaixe=[0,hy+hr*0.88,0.03+hr*0.45]; /* mesmo pivô do gancho da cabeça */
+  var caboCabecaPts=[
+    encaixe,
+    [0,hy+hr*1.50,0.03+hr*0.38],
+    [0,hy+hr*1.92,-hr*0.18], /* arco centrado, visível de frente como na 2D */
+    [0,hy+hr*1.55,-hr*0.78],
+    [0,hy+hr*0.75,-hr*1.02],
+    [0,hy-hr*0.15,-hr*1.02],
+    [0,hy-hr*0.88,-hr*1.05],
+    [0,topo+vaoCabeca*0.35,-0.88], /* recuado atrás do vão: de frente não vira pescoço */
+    [0,topo-0.05,-0.36], /* entra por trás, nunca atravessa o vão sob o queixo */
+    [0,up(shoulderY)-0.04*tronco,-0.10],
+    [0,coracaoY+0.18*tronco,0.08],
+    [0,coracaoY,zPeito]
+  ];
+  var caboCorpoPts=[
     [0,coracaoY,zPeito],
-    [0,0.50*tronco,0.22],
+    [0,0.50*tronco,0.12],
     [0,0.30*tronco,-0.25],
     saida,
     ponta(0.35+serp*0.20,0.04,-1.12),
@@ -1246,23 +1248,43 @@ function build(){
     ponta(1.62+serp*0.15,-0.10,0.02),
     ponta(1.86,0.24,0.30)
   ];
-  var cableCurve=new THREE.CatmullRomCurve3(cablePts.map(function(p){return new THREE.Vector3(p[0],p[1],p[2]);}),false,"centripetal");
-  var cable=new THREE.Mesh(new THREE.TubeGeometry(cableCurve,120,caboR,10,false),
-    toon(0xd9a84e));
-  cable.castShadow=true;upper.add(addOutline(cable));
-  var nSeg=Math.round(P.caboSeg)*3;stats.aneis=nSeg;
+  var caboMat=toon(0xd9a84e);
   var azul=toon(0x2f6fd6),rosa=toon(0xd66aa8),ringMats=[azul,cyanNeon,azul,pinkNeon,azul,violetNeon,rosa];
   var ringGeo=new THREE.TorusGeometry(caboR*0.99,caboR*0.16,8,22);
-  for(var cs=0;cs<nSeg;cs++){
-    var ct=(cs+0.5)/nSeg,pos=cableCurve.getPointAt(ct),tan=cableCurve.getTangentAt(ct);
-    if(pos.z>0.25&&Math.abs(pos.y-coracaoY)<hs*0.95){stats.aneis--;continue;} /* dentro do coração */
-    var ring=new THREE.Mesh(ringGeo,ringMats[cs%7]);
-    ring.position.copy(pos);
-    ring.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),tan);
-    upper.add(ring);
+  var nSeg=Math.round(P.caboSeg)*3;stats.aneis=0;
+  function trechoCabo(pts,pai,origem){
+    var rel=pts.map(function(q){return new THREE.Vector3(q[0]-origem[0],q[1]-origem[1],q[2]-origem[2]);});
+    var curva=new THREE.CatmullRomCurve3(rel,false,"centripetal");
+    var tubo=new THREE.Mesh(new THREE.TubeGeometry(curva,72,caboR,10,false),caboMat);
+    tubo.castShadow=true;pai.add(addOutline(tubo));
+    return curva;
   }
+  function aneisCabo(curva,origem,quantos,deslocaCor){
+    for(var cs=0;cs<quantos;cs++){
+      var ct=(cs+0.5)/quantos,pos=curva.getPointAt(ct),tan=curva.getTangentAt(ct);
+      var absY=pos.y+origem[1],absZ=pos.z+origem[2];
+      if(absY<topo+0.02&&absY>0.28*tronco&&absZ>-0.34)continue; /* trecho interno ao tronco */
+      if(absZ>0.20&&Math.abs(absY-coracaoY)<hs*0.95)continue; /* dentro do coração */
+      var ring=new THREE.Mesh(ringGeo,ringMats[(cs+deslocaCor)%7]);
+      ring.position.copy(pos);
+      ring.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),tan);
+      ring.userData.pai=null;
+      stats.aneis++;
+      curva.userDataPai.add(ring);
+    }
+  }
+  var caboCabeca=new THREE.Group();
+  caboCabeca.position.set(encaixe[0],encaixe[1],encaixe[2]);upper.add(caboCabeca);
+  anim.cable=caboCabeca;
+  var curvaCabeca=trechoCabo(caboCabecaPts,caboCabeca,encaixe);
+  curvaCabeca.userDataPai=caboCabeca;
+  var curvaCorpo=trechoCabo(caboCorpoPts,upper,[0,0,0]);
+  curvaCorpo.userDataPai=upper;
+  var nCabeca=Math.round(nSeg*0.62);
+  aneisCabo(curvaCabeca,encaixe,nCabeca,0);
+  aneisCabo(curvaCorpo,[0,0,0],nSeg-nCabeca,nCabeca);
   /* mecha luminosa na ponta (sem sorteio, pra não mexer no resto da cena) */
-  var fim=cablePts[cablePts.length-1],tufo=new THREE.Group();
+  var fim=caboCorpoPts[caboCorpoPts.length-1],tufo=new THREE.Group();
   tufo.position.set(fim[0],fim[1],fim[2]);upper.add(tufo);anim.tip=tufo;
   var tufoMats=[toon(hslColor(P.matizCabelo,84,56),{vertexColors:true}),toon(hslColor(205,88,62),{vertexColors:true})];
   for(var tf=0;tf<16;tf++){
@@ -1328,6 +1350,7 @@ function animate(now){
       anim.swing.position.y=0.10+Math.sin(t*0.55+0.6)*0.045;
       if(anim.body)anim.body.position.y=Math.sin(t*1.5)*0.018;
       if(anim.head){anim.head.rotation.z=Math.sin(t*0.8)*0.045;anim.head.rotation.y=Math.sin(t*0.45)*0.10;}
+      if(anim.cable){anim.cable.rotation.z=anim.head.rotation.z*0.55;anim.cable.rotation.y=anim.head.rotation.y*0.55;}
       anim.wings.forEach(function(w){w.pivot.rotation.y=w.baseY+w.side*Math.sin(t*2.1+w.phase)*0.10;});
       if(anim.heart){
         var pulse=1+Math.max(0,Math.sin(t*(1.4+P.coracaoPulso/100*2.4)))*0.10*(P.coracaoPulso/100);

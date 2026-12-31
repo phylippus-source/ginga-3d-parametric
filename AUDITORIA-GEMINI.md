@@ -442,28 +442,28 @@ Estimativas baseadas em GPU mobile tile-based típica Adreno/Mali com WebGL2 e H
 - Gravidade: Crítica
 - Evidência: cânone e referências mostram corpo pequeno de exoesqueleto insetoide, placas simples azul profundo com gradientes bege/rosa/laranja, sem roupa humana, braços/pernas segmentados. Código constrói vestido sino (`LatheGeometry` até raio 0.86), 16 pétalas na barra (`hemPetal`), cinto dourado com gema (875–877), mangas bufantes com punho branco (909–912), braços superiores e coxas em pele humana lisa (`skin` 913, 931), joelheiras esféricas (932) e rótulos "vestido" (229–230).
 - Correção mínima: substituir perfil de saia (`prof` 863) por tronco/quadril esguio de placas segmentadas (r ≤ 0.36), remover `hemPetal`, `belt`, `puff`, `puffTrim`, `kneeCap`, estender exoesqueleto a braços superiores e coxas (preservando tarsos 935–945) e renomear textos de "vestido" para "exoesqueleto".
-- Status: pendente.
+- Status: aplicado na branch `correcao/f1-f4` (31/12/2026): perfil esguio r ≤ 0,36 com anéis de placa bege/rosa, sem pétalas de barra, cinto, manga bufante ou joelheira; braços/coxas em placa clara, antebraço/tarso segmentados; textos "vestido" renomeados para exoesqueleto. Aguardando olho do Phylippus/Poládiô, sem merge.
 
 ### F2 — Trajeto do cabo único viola "sem pescoço" e descola da cabeça animada
 - Local: `index.html:858, 995–997, 1073–1075, 1195–1233, 1300`
 - Gravidade: Crítica
 - Evidência: `vaoCabeca = 0.14` (~8% da altura da cabeça) pequeno demais; `cablePts[2..5]` (1202–1205) desviam +0.55·hr e expõem cabo atrás da cabeça; `cablePts[7..9]` (1207–1209) cruzam o centro do vão (z = 0.02, recriando pescoço grosso) e saltam para fora do peito acima do coração (z = 0.48 vs raio do tronco 0.40); cabo preso em `upper` (1222) não acompanha `anim.head` (1300).
 - Correção mínima: aumentar `vaoCabeca` (~0.24–0.28), arco superior centrado (x = 0 ou desvio mínimo), trecho descendente entrando por trás da gola/início do tronco sem atravessar o vão sob o queixo, trecho topo→coração embutido no peito (z ≤ 0.28) emergindo só no coração, e desacoplar/suavizar rotação de gancho no encaixe.
-- Status: pendente.
+- Status: aplicado na branch `correcao/f1-f4` (31/12/2026): vão 0,14 → 0,26; arco centrado no plano sagital, descida recuada atrás do vão, entrada por trás do tronco, trecho ao coração embutido (z ≤ 0,27) com anéis internos omitidos; trecho da cabeça gira com fração do giro dela, trecho do tronco ancorado. Aguardando olho do Phylippus/Poládiô, sem merge.
 
 ### F3 — Orelhas pontudas de elfo inventadas
 - Local: `index.html:1010–1014`
 - Gravidade: Crítica
 - Evidência: dois cones laterais de pele com interior rosa (`ear`, `inner`) em ±headR*0.99; cânone e referências não têm orelhas, cabeça redonda e lisa sob o pixie.
 - Correção mínima: remover integralmente o bloco 1010–1014.
-- Status: pendente.
+- Status: aplicado na branch `correcao/f1-f4` (31/12/2026): cones de orelha e interior rosa removidos integralmente. Aguardando olho do Phylippus/Poládiô, sem merge.
 
 ### F4 — Cabelo pixie de energia como massa sólida espetada
 - Local: `index.html:617–631, 1065–1167`
 - Gravidade: Crítica
 - Evidência: cânone proíbe bordas duras e massa sólida espetada; `hairBase` (1069), `nape` (1073) e 306 mechas cônicas (1081) usam `MeshToonMaterial` opaco e contorno escuro (`lockOutline` 1145–1147); 30 tubos (1150–1166) caem até -1.72·headR, além do pixie curto.
 - Correção mínima: remover `lockOutline` e contorno de `hairBase`/`nape`, migrar mechas externas para material translúcido com alpha suave nas pontas e cintilação bioluminescente, encurtar fios soltos (1153–1155) ao volume pixie.
-- Status: pendente.
+- Status: aplicado na branch `correcao/f1-f4` (31/12/2026): sem `lockOutline` nem contorno em base/nuca; mechas, base e fios translúcidos com emissivo de energia; fios soltos encurtados ao volume pixie. Aguardando olho do Phylippus/Poládiô, sem merge.
 
 ### F5 — Grimório-balanço Witchpedia descaracterizado
 - Local: `index.html:383–442, 770–814, 919–927`
