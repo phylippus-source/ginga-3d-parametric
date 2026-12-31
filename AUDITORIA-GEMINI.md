@@ -166,3 +166,93 @@ Auditoria somente leitura: nenhum achado abaixo foi aplicado ainda, salvo indica
 6. Segurança, privacidade, licenças e resumo final.
 
 Cada checkpoint deve parar para aprovação antes do seguinte.
+
+## Checkpoint 2 — Corretude: extremos, NaN, vazamento, presets, exportação
+
+Data: 2026-12-31. Status geral: pendente de decisão/aplicação item a item.
+
+Verificações aprovadas pelo auditor, sem defeito nos limites da UI: aritmética pura e NaN nos limites dos sliders; integridade dos 6 presets; descarte intra-cena em `descartarMundo`; exportação JSON com revogação do ObjectURL após 30 s.
+
+### C1 — Race condition na exportação PNG
+- Local: `index.html:1485–1504`
+- Gravidade: Alta
+- Evidência: `toBlob` assíncrono, mas `finally` síncrono altera pixelRatio e chama `resize()`, descartando o drawing buffer; PNG pode sair vazio/corrompido. Sem trava contra duplo clique nem pausa de `animate()`.
+- Correção mínima: flag `exporting`, ignorada em `animate()` e cliques simultâneos; restaurar pixelRatio/resize/render no callback de `toBlob` e no catch.
+- Status: pendente.
+
+### C2 — Slider lampadaBrilho quebrado
+- Local: `index.html:640–653, 1184–1190, 1306–1309`
+- Gravidade: Alta
+- Evidência: está em `PARAMETROS_SEM_REGENERAR`, mas `aplicarLuzesDaCena()` não atualiza lampadinhas; com movimento desligado, controle 100% inoperante.
+- Correção mínima: em `aplicarLuzesDaCena()`, percorrer `anim.bulbs` atualizando `emissiveIntensity` e opacidade do sprite a partir de `P.lampadaBrilho`.
+- Status: pendente.
+
+### C3 — Vazamento GPU/WebGL em ensureEnv e skinShade
+- Local: `index.html:281–288, 686`
+- Gravidade: Alta
+- Evidência: `PMREMGenerator` e `RoomEnvironment` sem `dispose()`; render target descartado mantendo só textura; `skinShade` escapa de `descartarMundo()`, vazando material a cada regeneração.
+- Correção mínima: guardar cena do ambiente, chamar `dispose()` nela e no PMREM após `fromScene()`; remover `skinShade`.
+- Status: pendente.
+
+### C4 — Loop infinito de erro no animate
+- Local: `index.html:1288–1329`
+- Gravidade: Média
+- Evidência: `requestAnimationFrame(animate)` antes do try/catch; erro recorrente reescreve `#err` com `role="alert"` 30×/s.
+- Correção mínima: agendar próximo quadro só no fim do try, interrompendo em erro fatal.
+- Status: pendente.
+
+### C5 — WebGL sem try/catch e sem webglcontextlost
+- Local: `index.html:254–262`
+- Gravidade: Média
+- Evidência: falha do contexto aborta script antes de presets/sliders/referência 2D; sem listener de perda/restauração de contexto.
+- Correção mínima: try/catch no setup com degradação para referência 2D; registrar `webglcontextlost` com `preventDefault()` e mensagem.
+- Status: pendente.
+
+### C6 — Quebras geométricas em extremos
+- Local: `index.html:1019–1062, 1196–1230`
+- Gravidade: Média
+- Evidência: cabo/anéis furando coração com caboEspessura ≥167%; olhos sobrepostos/cruzando sobrancelhas/flutuando em extremos; língua desconectada da boca com sorriso negativo.
+- Correção mínima: limiar dos anéis relativo a `zPeito`; sobrancelha derivada de `eyeH` e projeção dos olhos limitada ao crânio; língua ancorada na curva da boca ou restrita a sorriso ≥0.
+- Status: pendente.
+
+### C7 — Lógica contraditória na cor dos tubos neon
+- Local: `index.html:985–986`
+- Gravidade: Média
+- Evidência: condição `equilibrio > -60` anulada pela seguinte `< -25` no intervalo [-60,-25).
+- Correção mínima: expressão única com limiares ±25 e lado como padrão.
+- Status: pendente.
+
+### C8 — heartLight e world.scale
+- Local: `index.html:695–740, 1265–1267`
+- Gravidade: Média
+- Evidência: posição da luz omite fatores de tronco/escala/inclinação; `world.scale` escala céu, lua e chão junto com personagem.
+- Correção mínima: escala só no grupo personagem/grimório; `heartLight` como filho de `heartG`.
+- Status: pendente.
+
+### C9 — Race scheduleBuild × build síncrono
+- Local: `index.html:675, 1370–1374, 1441, 1455`
+- Gravidade: Média
+- Evidência: preset/sorteio dentro da janela de 60 ms não cancela timer, gerando reconstrução redundante.
+- Correção mínima: cancelar `rebuildTimer` no topo de `build()`.
+- Status: pendente.
+
+### C10 — cabeloFios quebra determinismo da semente
+- Local: `index.html:634–638, 1109–1143, 1151–1165, 1251–1257`
+- Gravidade: Baixa
+- Evidência: laço consome rng principal com tentativas variáveis, embaralhando fios soltos e vagalumes.
+- Correção mínima: PRNG dedicado derivado antes do bloco do cabelo.
+- Status: pendente.
+
+### C11 — Desligar movimento congela pose fora do repouso
+- Local: `index.html:1295–1311, 1467–1471`
+- Gravidade: Baixa
+- Evidência: só zera rotação/posição do balanço; corpo, cabeça, asas, coração e lampadinhas ficam no instante da pausa.
+- Correção mínima: `resetMotionPose()` restaurando todos os alvos animados e `heartLight`.
+- Status: pendente.
+
+### C12 — Robustez: preset ativo, entrada, resize e cópia
+- Local: `index.html:1341–1342, 1409, 1415, 1515–1517`
+- Gravidade: Baixa
+- Evidência: reset individual não reacende preset idêntico; `parseFloat` sem `isFinite`/clamp; framebuffer pode ser 0 px; fallback de cópia frágil no iOS.
+- Correção mínima: recalcular preset correspondente; validar e limitar entrada; `Math.max(1,...)`; textarea fixa invisível, somente leitura, com seleção completa.
+- Status: pendente.
