@@ -178,35 +178,35 @@ Verificações aprovadas pelo auditor, sem defeito nos limites da UI: aritmétic
 - Gravidade: Alta
 - Evidência: `toBlob` assíncrono, mas `finally` síncrono altera pixelRatio e chama `resize()`, descartando o drawing buffer; PNG pode sair vazio/corrompido. Sem trava contra duplo clique nem pausa de `animate()`.
 - Correção mínima: flag `exporting`, ignorada em `animate()` e cliques simultâneos; restaurar pixelRatio/resize/render no callback de `toBlob` e no catch.
-- Status: pendente.
+- Status: corrigido na branch `correcao/c1-c5` em 2026-12-31, aguardando merge aprovado.
 
 ### C2 — Slider lampadaBrilho quebrado
 - Local: `index.html:640–653, 1184–1190, 1306–1309`
 - Gravidade: Alta
 - Evidência: está em `PARAMETROS_SEM_REGENERAR`, mas `aplicarLuzesDaCena()` não atualiza lampadinhas; com movimento desligado, controle 100% inoperante.
 - Correção mínima: em `aplicarLuzesDaCena()`, percorrer `anim.bulbs` atualizando `emissiveIntensity` e opacidade do sprite a partir de `P.lampadaBrilho`.
-- Status: pendente.
+- Status: corrigido na branch `correcao/c1-c5` em 2026-12-31, aguardando merge aprovado.
 
 ### C3 — Vazamento GPU/WebGL em ensureEnv e skinShade
 - Local: `index.html:281–288, 686`
 - Gravidade: Alta
 - Evidência: `PMREMGenerator` e `RoomEnvironment` sem `dispose()`; render target descartado mantendo só textura; `skinShade` escapa de `descartarMundo()`, vazando material a cada regeneração.
 - Correção mínima: guardar cena do ambiente, chamar `dispose()` nela e no PMREM após `fromScene()`; remover `skinShade`.
-- Status: pendente.
+- Status: corrigido na branch `correcao/c1-c5` em 2026-12-31, aguardando merge aprovado.
 
 ### C4 — Loop infinito de erro no animate
 - Local: `index.html:1288–1329`
 - Gravidade: Média
 - Evidência: `requestAnimationFrame(animate)` antes do try/catch; erro recorrente reescreve `#err` com `role="alert"` 30×/s.
 - Correção mínima: agendar próximo quadro só no fim do try, interrompendo em erro fatal.
-- Status: pendente.
+- Status: corrigido na branch `correcao/c1-c5` em 2026-12-31, aguardando merge aprovado.
 
 ### C5 — WebGL sem try/catch e sem webglcontextlost
 - Local: `index.html:254–262`
 - Gravidade: Média
 - Evidência: falha do contexto aborta script antes de presets/sliders/referência 2D; sem listener de perda/restauração de contexto.
 - Correção mínima: try/catch no setup com degradação para referência 2D; registrar `webglcontextlost` com `preventDefault()` e mensagem.
-- Status: pendente.
+- Status: corrigido na branch `correcao/c1-c5` em 2026-12-31, aguardando merge aprovado.
 
 ### C6 — Quebras geométricas em extremos
 - Local: `index.html:1019–1062, 1196–1230`

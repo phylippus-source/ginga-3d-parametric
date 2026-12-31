@@ -251,15 +251,35 @@ function mulberry(seed){var t=seed>>>0;return function(){t+=0x6D2B79F5;var r=Mat
 function hslColor(h,s,l){return new THREE.Color().setHSL((((h%360)+360)%360)/360,clamp(s,0,100)/100,clamp(l,0,100)/100);}
 
 var glHost=document.getElementById("gl");
-var renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.6));
-renderer.shadowMap.enabled=true;
-renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
-renderer.shadowMap.type=THREE.PCFShadowMap;
-renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.0;
-if("outputColorSpace" in renderer&&THREE.SRGBColorSpace)renderer.outputColorSpace=THREE.SRGBColorSpace;
-glHost.appendChild(renderer.domElement);
+function mostrarErroCena(mensagem){
+  var el=document.getElementById("err");if(!el)return;
+  el.style.display="block";el.textContent=mensagem;
+}
+function criarRenderer(){
+  try{return new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});}
+  catch(e){return null;}
+}
+var renderer=criarRenderer();
+if(renderer){
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.6));
+  renderer.shadowMap.enabled=true;
+  renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
+  renderer.shadowMap.type=THREE.PCFShadowMap;
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure=1.0;
+  if("outputColorSpace" in renderer&&THREE.SRGBColorSpace)renderer.outputColorSpace=THREE.SRGBColorSpace;
+  glHost.appendChild(renderer.domElement);
+  renderer.domElement.addEventListener("webglcontextlost",function(e){
+    e.preventDefault();
+    mostrarErroCena("A cena 3D perdeu o contexto WebGL. A referência 2D continua disponível.");
+  });
+  renderer.domElement.addEventListener("webglcontextrestored",function(){
+    var el=document.getElementById("err");if(el)el.style.display="none";
+    envReady=false;build();resize();animate();
+  });
+}else{
+  mostrarErroCena("WebGL indisponível neste aparelho. Mostrando a referência 2D dela.");
+}
 
 var scene=new THREE.Scene();
 scene.background=new THREE.Color(0x0a1030);
@@ -268,7 +288,7 @@ var camDist=(window.innerWidth<window.innerHeight)?9.4:9.6,ALVO=2.25;
 camera.position.set(camDist*0.28,3.28,camDist*0.95);
 
 var controls=null;
-if(THREE.OrbitControls){
+if(renderer&&THREE.OrbitControls){
   controls=new THREE.OrbitControls(camera,renderer.domElement);
   controls.target.set(0,ALVO,0);
   controls.enableDamping=true;controls.dampingFactor=0.07;
@@ -279,10 +299,12 @@ if(THREE.OrbitControls){
 }
 var envReady=false;
 function ensureEnv(){
-  if(envReady)return;envReady=true;
+  if(envReady||!renderer)return;envReady=true;
   if(THREE.PMREMGenerator&&THREE.RoomEnvironment){
     var pmrem=new THREE.PMREMGenerator(renderer);
-    scene.environment=pmrem.fromScene(new THREE.RoomEnvironment(),0.04).texture;
+    var envScene=new THREE.RoomEnvironment();
+    scene.environment=pmrem.fromScene(envScene,0.04).texture;
+    envScene.dispose();pmrem.dispose();
     if("environmentIntensity" in scene)scene.environmentIntensity=0.35;
   }
 }
@@ -298,7 +320,7 @@ var frontSoft=new THREE.PointLight(0xffe8f2,1.8,14,2);frontSoft.position.set(0,2
 var heartLight=new THREE.PointLight(0xff4d8d,1.2,3.2,2);scene.add(heartLight);
 
 var composer=null,bloomPass=null;
-if(THREE.EffectComposer&&THREE.RenderPass&&THREE.UnrealBloomPass){
+if(renderer&&THREE.EffectComposer&&THREE.RenderPass&&THREE.UnrealBloomPass){
   composer=new THREE.EffectComposer(renderer);
   composer.addPass(new THREE.RenderPass(scene,camera));
   bloomPass=new THREE.UnrealBloomPass(new THREE.Vector2(800,600),0.28,0.5,0.82);
@@ -645,6 +667,14 @@ function aplicarLuzesDaCena(){
   fillPink.intensity=5.5*luz;
   frontSoft.intensity=1.8*luz;
   if(bloomPass)bloomPass.strength=P.brilhoBloom/100*0.42;
+  aplicarBrilhoLampadinhas();
+}
+function aplicarBrilhoLampadinhas(){
+  if(!anim.bulbs)return;
+  anim.bulbs.forEach(function(b){
+    b.bulb.material.emissiveIntensity=0.4+P.lampadaBrilho/100*1.25;
+    b.sprite.material.opacity=P.lampadaBrilho/100*0.42;
+  });
 }
 var PARAMETROS_SEM_REGENERAR={luzCena:true,brilhoBloom:true,lampadaBrilho:true,coracaoPulso:true};
 function aoMudarParametro(chave){
@@ -683,7 +713,6 @@ function build(){
 
   var esc=P.escala/100,tom=P.corpoTom/100;
   var skin=toon(hslColor(22,74,lerp(80,86,tom)));
-  var skinShade=toon(hslColor(18,66,78));
   var dressTex=dressTexture(rng,tom);
   var dress=toon(0xffffff,{map:dressTex});
   var dressSolid=toon(hslColor(242,58,lerp(17,25,tom)));
@@ -1275,19 +1304,21 @@ function build(){
 }
 
 function renderizarCena(){
+  if(!renderer)return;
   var bloomLigado=bloomPass&&bloomPass.strength>0.001;
   if(composer&&bloomLigado)composer.render();
   else renderer.render(scene,camera);
 }
 var quadro=0;
+var exportandoPng=false;
 var motionOn=true;
 var reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 if(reduced){motionOn=false;if(controls)controls.autoRotate=false;}
 var t0=performance.now();
 var lastFrame=0;
 function animate(now){
-  requestAnimationFrame(animate);
-  if(now&&now-lastFrame<33)return;
+  if(!renderer)return;
+  if(now&&now-lastFrame<33){requestAnimationFrame(animate);return;}
   lastFrame=now||0;
   try{
     var t=(performance.now()-t0)/1000;
@@ -1320,8 +1351,10 @@ function animate(now){
         attr.needsUpdate=true;
       }
     }
+    if(exportandoPng){requestAnimationFrame(animate);return;}
     if((quadro++%2)===0)renderer.shadowMap.needsUpdate=true;
     renderizarCena();
+    requestAnimationFrame(animate);
   }catch(err){
     var el=document.getElementById("err");
     el.style.display="block";el.textContent="Algo quebrou na cena 3D: "+err.message;
@@ -1335,7 +1368,7 @@ function enquadrar(aspecto,lado){
   camera.updateProjectionMatrix();
 }
 function resize(){
-  if(!glHost.clientWidth)return;
+  if(!renderer||!glHost.clientWidth)return;
   var w=glHost.clientWidth,h=glHost.clientHeight||320;
   var scale=Math.min(1,1280/w,920/h);
   renderer.setSize(Math.round(w*scale),Math.round(h*scale),false);
@@ -1483,8 +1516,17 @@ function baixar(blob,nome){
 }
 /* PNG sempre em 1080×1350, independente do tamanho do palco */
 document.getElementById("btnPng").addEventListener("click",function(){
-  var falhou=function(){aviso(false,"Não deu pra gerar o PNG neste aparelho.");};
+  if(exportandoPng||!renderer)return;
+  exportandoPng=true;
+  var botao=this;botao.disabled=true;botao.setAttribute("aria-busy","true");
   var pr=renderer.getPixelRatio();
+  function restaurar(){
+    renderer.setPixelRatio(pr);
+    if(composer)composer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.3));
+    resize();
+    exportandoPng=false;botao.disabled=false;botao.removeAttribute("aria-busy");
+  }
+  function falhou(){restaurar();aviso(false,"Não deu pra gerar o PNG neste aparelho.");}
   try{
     renderer.setPixelRatio(1);renderer.setSize(1080,1350,false);
     if(composer){composer.setPixelRatio(1);composer.setSize(1080,1350);}
@@ -1493,14 +1535,10 @@ document.getElementById("btnPng").addEventListener("click",function(){
     renderer.domElement.toBlob(function(blob){
       if(!blob)return falhou();
       baixar(blob,"ginga-3d.png");
+      restaurar();
       aviso(true,"PNG gerado. Confira a pasta de downloads.");
     },"image/png");
   }catch(e){falhou();}
-  finally{
-    renderer.setPixelRatio(pr);
-    if(composer)composer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.3));
-    resize();
-  }
 });
 document.getElementById("btnJson").addEventListener("click",function(){
   try{
@@ -1540,7 +1578,7 @@ document.querySelectorAll(".verdict button").forEach(function(b){
 
 syncUI();
 resize();
-function startScene(){setTimeout(function(){build();resize();animate();},30);}
+function startScene(){setTimeout(function(){if(!renderer){setView("split");return;}build();resize();animate();},30);}
 if(document.readyState==="complete")startScene();
 else window.addEventListener("load",startScene);
 </script>
