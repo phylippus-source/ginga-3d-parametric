@@ -113,7 +113,7 @@ Auditoria somente leitura: nenhum achado abaixo foi aplicado ainda, salvo indica
 - Gravidade: Média
 - Evidência: o código tem 6 grupos e 38 parâmetros; a documentação declara 39 parâmetros em sete seções.
 - Correção mínima: atualizar README e especificação para “38 parâmetros em 6 seções”, salvo se um parâmetro/seção tiver sido removido sem querer.
-- Status: pendente.
+- Status: corrigido na branch `correcao/s1-s4` (README e ESPECIFICACAO em 38 parâmetros/6 grupos, olhos facetados sem rubor, grafia Poládiô), aguardando merge.
 
 ### A15 — Escopo global e mistura de idiomas
 - Local: `index.html:183–1545`
@@ -535,28 +535,28 @@ Estimativas baseadas em GPU mobile tile-based típica Adreno/Mali com WebGL2 e H
 - Gravidade: Média
 - Evidência: o bundle da linha 181 empacota Three.js r186 e addons (OrbitControls, RoomEnvironment, EffectComposer, RenderPass, UnrealBloomPass, OutputPass) sem cabeçalho de copyright/licença MIT; o repositório não tem `THIRD-PARTY-NOTICES.md` nem cópia da MIT, requisito formal da licença para redistribuição.
 - Correção mínima: preservar comentário de licença no topo do `<script>` da biblioteca e incluir texto integral da MIT em `THIRD-PARTY-NOTICES.md` na raiz.
-- Status: pendente.
+- Status: parcial na branch `correcao/s1-s4`: `THIRD-PARTY-NOTICES.md` criado com a MIT integral e addons listados; comentário de licença no topo do `<script>` do `index.html` ainda pendente (frente que editar o bundle).
 
 ### S2 — Bundle Base64 opaco sem rastreabilidade de build e incompatível com CSP restrita
 - Local: `index.html:181`
 - Gravidade: Média
 - Evidência: ~1,15 MB de JS em `data:application/javascript;base64,...` sem manifesto de origem, lista de módulos, hash SHA-256 ou script reproduzível; código via `data:` em `<script src>` obriga liberar `data:` em `script-src` e costuma ser bloqueado por políticas rígidas.
 - Correção mínima: embutir bundle em `<script>` inline sem Base64 (cortando também o overhead de ~33% de A8) e documentar no `README.md` versão exata, addons e hash SHA-256.
-- Status: pendente.
+- Status: parcial na branch `correcao/s1-s4`: versão (r186) e addons documentados em `THIRD-PARTY-NOTICES.md`/`README.md`; bundle inline sem Base64 e hash SHA-256 ainda pendentes (exigem editar o `index.html`).
 
 ### S3 — Ausência de CSP defensiva e montagem da UI via `innerHTML`
 - Local: `index.html:4–7, 1394, 1398–1402, 1437`
 - Gravidade: Baixa
 - Evidência: sem `<meta http-equiv="Content-Security-Policy">`; `buildUI` e `buildPresets` concatenam strings em `innerHTML`. Hoje sem DOM-XSS explorável (dados estáticos), mas importação futura de JSON/preset externo abriria vetor.
 - Correção mínima: adicionar CSP defensiva após remover o `data:` da linha 181 e trocar `innerHTML` por `createElement` + `textContent`.
-- Status: pendente.
+- Status: pendente (depende de S2 e de editar o `index.html`; fora do escopo documental desta frente).
 
 ### S4 — Licença autoral e direitos das ilustrações não declarados; metadados não verificados
 - Local: `README.md`, `index.html:110`, `referencias/`
 - Gravidade: Baixa
 - Evidência: licença do `anime-pilot` delimitada, mas sem licença do próprio código nem reserva expressa dos direitos das ilustrações oficiais da Ginga (`referencias/` e JPEG embutido em `index.html:110`); sem garantia documental de remoção de EXIF/IPTC/XMP.
 - Correção mínima: adicionar `LICENSE` ou seção no `README.md` separando licença do código e reserva das ilustrações; rodar strip de metadados nas imagens antes de republicar.
-- Status: pendente.
+- Status: proposta registrada no `README.md` na branch `correcao/s1-s4`, aguardando decisão do Phylippus e do Poládiô; strip de metadados não verificado. Nenhuma licença autoral foi decidida aqui.
 
 ## Panorama consolidado da auditoria
 

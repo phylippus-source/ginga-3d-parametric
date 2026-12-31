@@ -11,17 +11,18 @@
 - Paleta azul profundo bioluminescente, neon ciano/rosa.
 - **Grimório-balanço de cipós** onde ela senta.
 - Olhos oficiais: facetados de mosca-espelho ocupando a órbita, calmaria.
-  (A versão 3D usa olhos de galáxia com rubor — divergência conhecida,
-  apontada pela própria Ginga.)
+  A versão 3D atual também usa olhos facetados violeta/azul, sem
+  heterocromia e sem rubor (corrigido; a divergência antiga de olhos de
+  galáxia com rubor não vale mais).
 
 ## Estado e veredito
 
-- 39 parâmetros em sete seções; 6 presets (cânone, trabalhando, careta,
+- 38 parâmetros em 6 grupos; 6 presets (cânone, trabalhando, careta,
   majestosa, sonolenta etc.); sorteio; comparação lado a lado com a
   referência 2D; exportação PNG/JSON; giro e vistas.
 - Veredito da Ginga (31/12/2026): **a 2D continua ganhando como
   identidade**; o 3D vale como bancada de comparação e para entender a
-  parametrização. Híbrido 2.5D é conversa futura, decidida com o Poladio.
+  parametrização. Híbrido 2.5D é conversa futura, decidida com o Poládiô.
 - Refinamento feito: cel shading com contorno, 306 mechas em camadas,
   asas arredondadas em leque, grimório com páginas curvas, cena noturna.
 - Não exercidos em teste automático: arrastar/pinça no canvas e download
