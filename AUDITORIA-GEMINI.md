@@ -338,3 +338,77 @@ Estimativas baseadas em GPU mobile tile-based típica Adreno/Mali com WebGL2 e H
 - Evidência: `composer.setSize(1080, 1350)` realoca todos os WebGLRenderTargets do composer e da cadeia de mipmaps do bloom (estimativa: +25–45 MB de VRAM instantâneos), elevando risco de `webglcontextlost` em celulares com pouca RAM.
 - Correção mínima: se o composer falhar na alocação 1080×1350, ou em dispositivos com `navigator.deviceMemory <= 4`, fallback de exportação direta no renderer ou bloom em meia resolução durante a captura.
 - Status: pendente.
+
+## Checkpoint 4 — UX e acessibilidade mobile
+
+- Data: 2026-12-31
+- Status geral: pendente de decisão/aplicação item a item
+
+### Verificações aprovadas
+
+- Contraste tipográfico (calculado sobre a paleta CSS): texto principal (`#f2f4ff` em `#111838` ≈ 15,5:1), texto secundário (`#c3ccee` ≈ 10,6:1), botão primário (`#06101f` em `#35e0ff` ≈ 12,3:1), estado pressionado (`#f2f4ff` em `#17304f` ≈ 12,0:1) e trilho dos sliders (`#6c7cc4` em `#111838` ≈ 4,3:1) atendem WCAG AA/AAA.
+- Alvos de toque e foco: botões com `min-height: 48px`, presets e `<summary>` com 56px, sliders com área de 48px e `touch-action: pan-y`, anel `:focus-visible` de alto contraste (`#fff` + `--violet`), `aria-pressed` acompanhado de marca visual não dependente de cor (○ / ✓) e suporte a `prefers-reduced-motion: reduce`.
+- Navegação básica: `<html lang="pt-BR">`, `viewport-fit=cover` com `safe-area-inset-bottom`, skip-link para `#controles` (`tabindex="-1"`) e `scrollPaddingTop` dinâmico em `folga()`.
+
+### U1 — Sem alternativa de toque único para pinça e cena 3D sem teclado/rótulo
+- Local: `index.html:109, 134–140, 270–279`
+- Gravidade: Alta
+- Evidência: instrução depende de gestos multiponto/trajetória (“Arraste a cena pra girar. Pinça aproxima.”), sem botões de aproximar/afastar nem `controls.listenToKeyEvents`, violando WCAG 2.5.1 (Nível A) no mobile sem scroll wheel; `#gl` e o `<canvas>` não expõem `role` nem `aria-label`.
+- Correção mínima: botões de toque único + / − (zoom) na seção Câmera, ajustando a distância dentro de `[minDistance, maxDistance]`; `role="img"` + `aria-label="Cena 3D interativa da Ginga"` no `<canvas>`.
+- Status: pendente.
+
+### U2 — Estouro horizontal da .barra em 320 px ou fonte ampliada
+- Local: `index.html:42–45, 113–119`
+- Gravidade: Alta
+- Evidência: `.barra` sem `flex-wrap: wrap` e `.seg button` com `white-space: nowrap`; estimativa em 320 px (300 px úteis) soma mínima ~336 px a 15 px, maior com zoom de fonte, provocando overflow horizontal (WCAG 1.4.10).
+- Correção mínima: `flex-wrap: wrap` em `.barra`, `min-width: 0` em `.seg` e quebra/expansão (`flex: 1 1 auto`) de `.barra .primary` ao envolver.
+- Status: pendente.
+
+### U3 — .doca sticky cobre quase toda a tela em paisagem estreita
+- Local: `index.html:21, 26, 91–97`
+- Gravidade: Alta
+- Evidência: 2 colunas só em `(orientation:landscape) and (min-width:560px)`, mas desativar sticky só cobre `(max-height:520px) and (orientation:portrait)`; em paisagem < 560 px a `.doca` ocupa ~308 px estimados (~96% da viewport); em retrato 667 px no modo “Com a 2D” com `#aviso`, ~423 px (~63%), restando ~244 px para 38 sliders.
+- Correção mínima: remover `and (orientation:portrait)` da regra de 97 (`@media(max-height:520px){.doca{position:static;}}`) e teto retrato do `#stage` em `clamp(210px, 38svh, 420px)`.
+- Status: pendente.
+
+### U4 — Live regions iniciam com display:none
+- Local: `index.html:49, 87, 121, 151–157, 186, 1327, 1536–1537`
+- Gravidade: Média
+- Evidência: `#err` (`role="alert"`) e `#verdictOut` (`role="status"`) viram `display:block` no mesmo tick do `textContent`; VoiceOver iOS e TalkBack Android frequentemente não anunciam regiões ausentes da árvore antes da mutação. Grupo `.verdict .row` sem `role="group"`/`aria-label`.
+- Correção mínima: container live sempre renderizado sem `display:none` (ocultar só o visual via `:empty` ou `<p>` filho em wrapper persistente); `role="group" aria-label="Veredito de comparação"` em `.verdict .row`.
+- Status: pendente.
+
+### U5 — “Ver de frente/lado” não pausam autoRotate
+- Local: `index.html:277, 1472–1478`
+- Gravidade: Média
+- Evidência: `controls.autoRotate` inicia ligado; ao tocar em “Ver de frente” ou “Ver de lado”, a câmera posiciona e gira para fora da vista escolhida.
+- Correção mínima: nos handlers de `btnFront`/`btnSide`, `controls.autoRotate=false` e `spinBtn` com `aria-pressed="false"`.
+- Status: pendente.
+
+### U6 — Modo “Com a 2D”: troca silenciosa, legendas ocultas e clarão branco
+- Local: `index.html:29, 107–111, 1349–1359`
+- Gravidade: Média
+- Evidência: `setView()` não notifica em `#aviso`; `.legendas` com `aria-hidden="true"` oculta “3D (teste) / 2D dela (identidade)”; `#refPane{background:#fff}` gera bloco branco puro junto ao palco noturno `#0a1030`.
+- Correção mínima: anunciar troca via `aviso()`; remover `aria-hidden` de `.legendas` ou `aria-label` em `#refPane`; fundo escuro/neutro compatível (ex.: `#111838`).
+- Status: pendente.
+
+### U7 — #aviso permanente, PNG sem estado ocupado e toggles silenciosos
+- Local: `index.html:46–48, 120, 1428–1431, 1459–1471, 1485–1504`
+- Gravidade: Média
+- Evidência: `#aviso` permanece na `.doca` subtraindo ~26–44 px sticky; `btnPng` sem `disabled`/`aria-busy` na renderização 1080×1350; `btnSpin`/`btnMotion` não atualizam `#aviso` e `btnSpin` clicável sem `controls`.
+- Correção mínima: limpar `#aviso` após ~5 s com timeout cancelável ou toast fora da `.doca`; `btnPng.disabled=true` e `aria-busy="true"` durante exportação; desabilitar `btnSpin` se `!controls`.
+- Status: pendente.
+
+### U8 — Reset desabilitado parece ativo e falta reset global em Ajustes
+- Local: `index.html:81, 1390–1421`
+- Gravidade: Baixa
+- Evidência: texto de `.reset[aria-disabled="true"]` (`#8f9ac6` sobre `#111838`, ~6,1:1) pouco diferenciado e sem resposta ao toque; desfazer vários sliders exige descobrir o preset “Cânone Ginga” no topo.
+- Correção mínima: reduzir proeminência visual (ex.: `opacity: 0.45`) e botão “Voltar tudo ao padrão” abaixo do título Ajustes.
+- Status: pendente.
+
+### U9 — Largura de #btnRandom e margem do skip-link
+- Local: `index.html:14–15, 54, 127`
+- Gravidade: Baixa
+- Evidência: `#btnRandom` (`.secundario`) sem `width: 100%`, encolhido sob o grid de presets; `.pular` com `top: -80px` pode aparecer com fonte do sistema muito grande.
+- Correção mínima: `width: 100%` em `.secundario`; `transform: translateY(-200%)` em `.pular`, com `transform: none` em `:focus`.
+- Status: pendente.
