@@ -83,7 +83,7 @@
   <h1>Ginga em <span class="g">3D refinada</span>, só pra comparar</h1>
   <p class="lede">Mesmo organismo, agora com o pacote que deixa a personagem do Dizenzo bonita:
   <b>cel shading anime</b> com contorno, <b>mechas afuniladas em camadas</b> em vez de cones,
-  <b>olhões de galáxia pintados</b>, asas folha-vitral arredondadas, páginas curvas desenhadas,
+  <b>olhos facetados de mosca-espelho</b>, asas folha-vitral arredondadas, páginas curvas desenhadas,
   cipós com folhas e flores, e uma cena noturna cheia de luz em vez do vazio preto.
   Continua sendo <b>teste de comparação</b> — não substitui o cânone art nouveau 2D que ela aprovou.</p>
   <p id="stats"></p>
@@ -135,7 +135,7 @@ window.addEventListener("error",function(e){
 var GROUPS=[
   {id:"corpo",title:"01 · Corpo e grimório",sub:"Sentada no grimório-balanço. 100 = cânone; o resto é desvio."},
   {id:"cabelo",title:"02 · Cabelo pixie de energia",sub:"Mechas afuniladas em camadas, azul-violeta com pontas de neon."},
-  {id:"rosto",title:"03 · Rosto",sub:"Olhões de galáxia pintados, sorriso, linguinha e rubor."},
+  {id:"rosto",title:"03 · Rosto",sub:"Olhos facetados violeta e azul, sem nariz, sem rubor."},
   {id:"antenas",title:"04 · Anteninhas e cabo",sub:"Lampadinhas ciano e rosa; cabo segmentado do topo da cabeça até o rabinho."},
   {id:"asas",title:"05 · Asas folha-vitral",sub:"Quatro asas translúcidas, células de vitral e contorno dourado."},
   {id:"luz",title:"06 · Coração, tarsos e luz",sub:"Coração de vitral pulsante, tarsos pontudos e o pacote de luz da cena."},
@@ -152,11 +152,10 @@ var PARAMS=[
   ["cabeloFios","cabelo","Quantidade de mechas",35,180,1,105,"%","Densidade das mechas modeladas."],
   ["matizCabelo","cabelo","Cor do cabelo",205,302,1,262,"°","Trava dela: só azul-violeta de energia, 205°–302°."],
   ["cabeloBrilho","cabelo","Brilho de energia",0,100,1,74,"%","Pontinhas acesas no pixie."],
-  ["olhos","rosto","Tamanho dos olhos",35,155,1,112,"%","Olhões de galáxia."],
+  ["olhos","rosto","Tamanho dos olhos",35,155,1,112,"%","Olhos facetados ocupando a órbita inteira."],
   ["olhoDist","rosto","Distância entre os olhos",60,140,1,100,"%",""],
   ["sorriso","rosto","Sorriso",-60,100,1,62,"","Negativo vira boquinha preocupada."],
   ["lingua","rosto","Linguinha pra fora",0,100,1,0,"%","A careta clássica."],
-  ["rubor","rosto","Rubor nas bochechas",0,100,1,58,"%",""],
   ["antenaComp","antenas","Comprimento das antenas",35,170,1,104,"%",""],
   ["antenaCurva","antenas","Curvatura das antenas",0,100,1,62,"","Quanto elas arqueiam pros lados."],
   ["lampadaTam","antenas","Tamanho das lampadinhas",40,195,1,108,"%","Ciano de um lado, rosa do outro."],
@@ -188,9 +187,9 @@ var PRESETS=[
   {name:"Cânone Ginga",values:{}},
   {name:"Calma no grimório",values:{inclinacao:16,sorriso:42,olhos:96,lampadaBrilho:65,asaAbertura:42,coracaoPulso:38}},
   {name:"Trabalhando",values:{inclinacao:22,sorriso:14,olhos:90,olhoDist:106,lampadaBrilho:100,neonForca:84,coracaoPulso:66}},
-  {name:"Careta pro Kura",values:{lingua:88,sorriso:94,olhos:124,rubor:84,asaAbertura:90,asaTam:114,lampadaBrilho:100,equilibrio:24}},
+  {name:"Careta pro Kura",values:{lingua:88,sorriso:94,olhos:124,asaAbertura:90,asaTam:114,lampadaBrilho:100,equilibrio:24}},
   {name:"Majestosa vitral",values:{escala:104,halo:124,asaTam:124,asaAbertura:94,vitralCelulas:8,neonForca:96,coracaoTam:128,antenaComp:128,cabeloVolume:120,brilhoBloom:80}},
-  {name:"Sonolenta no balanço",values:{olhos:38,sorriso:30,inclinacao:26,lampadaBrilho:28,asaAbertura:24,coracaoPulso:24,rubor:62,luzCena:74}}
+  {name:"Sonolenta no balanço",values:{olhos:38,sorriso:30,inclinacao:26,lampadaBrilho:28,asaAbertura:24,coracaoPulso:24,luzCena:74}}
 ];
 
 function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
@@ -273,57 +272,56 @@ function canvasTex(w,h,draw){
   return tex;
 }
 
-/* olho de galáxia pintado: branco amendoado, íris gradiente, estrelas, cílio grosso */
+/* olho facetado de mosca-espelho: mesma cor nos dois, violeta e azul, sem branco nem pupila de galáxia */
 function eyeTexture(rng,hue){
   return canvasTex(256,320,function(x){
     x.clearRect(0,0,256,320);
     function almond(){
       x.beginPath();
-      x.moveTo(18,168);
-      x.bezierCurveTo(52,66,150,26,238,150);
-      x.bezierCurveTo(196,252,84,282,18,168);
+      x.moveTo(14,168);
+      x.bezierCurveTo(48,58,152,20,242,150);
+      x.bezierCurveTo(200,258,82,290,14,168);
       x.closePath();
     }
     almond();
-    var wg=x.createLinearGradient(0,40,0,280);
-    wg.addColorStop(0,"#ffffff");wg.addColorStop(1,"#ffe9f2");
-    x.fillStyle=wg;x.fill();
+    var g=x.createRadialGradient(104,104,10,128,164,170);
+    g.addColorStop(0,"hsl(205,95%,72%)");
+    g.addColorStop(0.42,"hsl(252,92%,58%)");
+    g.addColorStop(0.78,"hsl(278,88%,40%)");
+    g.addColorStop(1,"hsl(292,85%,24%)");
+    x.fillStyle=g;x.fill();
     x.save();almond();x.clip();
-    var ig=x.createRadialGradient(128,138,8,128,160,118);
-    ig.addColorStop(0,"hsl("+(hue+38)+",95%,76%)");
-    ig.addColorStop(0.38,"hsl("+hue+",92%,56%)");
-    ig.addColorStop(0.78,"hsl("+(hue-34)+",88%,34%)");
-    ig.addColorStop(1,"hsl("+(hue-52)+",85%,20%)");
-    x.fillStyle=ig;
-    x.beginPath();x.ellipse(128,158,86,112,0,0,Math.PI*2);x.fill();
-    x.strokeStyle="rgba(255,255,255,.35)";x.lineWidth=3;
-    x.beginPath();x.ellipse(128,158,78,103,0,0,Math.PI*2);x.stroke();
-    x.fillStyle="#160a38";
-    x.beginPath();x.ellipse(128,162,34,52,0,0,Math.PI*2);x.fill();
-    for(var s=0;s<46;s++){
-      var a=rng()*Math.PI*2,rr=Math.sqrt(rng());
-      var sx=128+Math.cos(a)*rr*76,sy=158+Math.sin(a)*rr*100;
-      x.fillStyle="rgba(255,255,255,"+(0.45+rng()*0.55)+")";
-      x.beginPath();x.arc(sx,sy,0.8+rng()*2.6,0,Math.PI*2);x.fill();
+    /* facetas grandes: grade de polígonos com brilho alternado */
+    var R=27;
+    for(var row=-1;row<8;row++)for(var col=-1;col<7;col++){
+      var cx=col*R*1.72+(row%2?R*0.86:0),cy=row*R*1.5;
+      var light=34+((row*7+col*13)%5)*9+rng()*6;
+      x.beginPath();
+      for(var k=0;k<6;k++){
+        var a=Math.PI/3*k+Math.PI/6,px=cx+Math.cos(a)*R*0.92,py=cy+Math.sin(a)*R*0.92;
+        k?x.lineTo(px,py):x.moveTo(px,py);
+      }
+      x.closePath();
+      x.fillStyle="hsla("+(218+((row+col)%4)*18)+",92%,"+light+"%,.55)";x.fill();
+      x.strokeStyle="rgba(24,10,64,.55)";x.lineWidth=2.4;x.stroke();
     }
+    var sheen=x.createLinearGradient(0,20,190,300);
+    sheen.addColorStop(0,"rgba(255,255,255,.42)");
+    sheen.addColorStop(0.38,"rgba(255,255,255,0)");
+    sheen.addColorStop(1,"rgba(20,6,54,.34)");
+    x.fillStyle=sheen;x.fillRect(0,0,256,320);
     x.fillStyle="rgba(255,255,255,.95)";
-    x.beginPath();x.ellipse(96,102,17,24,-0.4,0,Math.PI*2);x.fill();
-    x.beginPath();x.arc(158,214,9,0,Math.PI*2);x.fill();
-    x.fillStyle="rgba(255,190,225,.8)";
-    x.beginPath();x.arc(172,120,6,0,Math.PI*2);x.fill();
-    var sh=x.createLinearGradient(0,30,0,150);
-    sh.addColorStop(0,"rgba(38,16,84,.5)");sh.addColorStop(1,"rgba(38,16,84,0)");
-    x.fillStyle=sh;x.fillRect(0,0,256,170);
+    x.beginPath();x.ellipse(92,96,20,30,-0.42,0,Math.PI*2);x.fill();
+    x.beginPath();x.arc(164,218,10,0,Math.PI*2);x.fill();
     x.restore();
-    x.strokeStyle="#241040";x.lineCap="round";
-    x.lineWidth=17;
-    x.beginPath();x.moveTo(16,172);
-    x.bezierCurveTo(52,62,152,22,240,148);x.stroke();
-    x.lineWidth=11;
-    x.beginPath();x.moveTo(232,140);x.quadraticCurveTo(252,124,254,102);x.stroke();
-    x.strokeStyle="rgba(90,40,90,.75)";x.lineWidth=6;
-    x.beginPath();x.moveTo(30,196);
-    x.bezierCurveTo(90,272,190,258,232,168);x.stroke();
+    x.strokeStyle="#241040";x.lineCap="round";x.lineWidth=15;
+    x.beginPath();x.moveTo(14,170);
+    x.bezierCurveTo(48,58,152,20,242,150);x.stroke();
+    x.lineWidth=10;
+    x.beginPath();x.moveTo(234,142);x.quadraticCurveTo(252,124,254,100);x.stroke();
+    x.strokeStyle="rgba(70,34,110,.8)";x.lineWidth=6;
+    x.beginPath();x.moveTo(28,198);
+    x.bezierCurveTo(90,280,192,264,234,168);x.stroke();
   });
 }
 
@@ -941,12 +939,12 @@ function build(){
     inner.rotation.z=side*-1.28;inner.scale.z=0.38;head.add(inner);
   });
 
-  /* rosto pintado: olhos de galáxia, sobrancelhas, boca, rubor */
+  /* rosto liso: olhos facetados, sobrancelhas e boca; sem nariz, sem rubor */
   var eyeS=P.olhos/100,eyeDist=headR*0.375*P.olhoDist/100;
   [-1,1].forEach(function(side){
     var eyeW=headR*0.54*eyeS,eyeH=headR*0.66*eyeS;
     var eye=new THREE.Mesh(new THREE.PlaneGeometry(eyeW,eyeH),
-      new THREE.MeshBasicMaterial({map:eyeTexture(rng,side<0?205:292),transparent:true,depthWrite:false}));
+      new THREE.MeshBasicMaterial({map:eyeTexture(rng,262),transparent:true,depthWrite:false}));
     if(side<0)eye.scale.x=-1;
     eye.position.set(side*eyeDist,-headR*0.03,headR*0.865);
     eye.rotation.set(-0.04,side*0.20,side*-0.05);
@@ -967,8 +965,6 @@ function build(){
     var brow=tube(browPts,0.016,toon(hslColor(P.matizCabelo,68,36)),18);
     brow.castShadow=false;head.add(brow);
   });
-  var nose=mesh(new THREE.SphereGeometry(0.030,10,8),skinShade,0,-headR*0.31,headR*0.90);
-  nose.scale.set(0.8,0.65,0.6);head.add(nose);
   var smileT=P.sorriso/100,mouthPts=[];
   for(var mi=0;mi<=14;mi++){
     var mt=mi/14,ma=Math.PI*(1.10+mt*0.80);
@@ -988,31 +984,17 @@ function build(){
       phys(0xff7aa8,0.3,{clearcoat:0.8}),headR*0.05,-headR*0.58,headR*0.84);
     tongue.scale.set(0.85,1.3,0.45);tongue.rotation.x=0.3;head.add(tongue);
   }
-  if(P.rubor>2){
-    [-1,1].forEach(function(side){
-      var blush=new THREE.Mesh(new THREE.PlaneGeometry(headR*0.52,headR*0.30),
-        new THREE.MeshBasicMaterial({map:GLOW,color:0xff7aa8,transparent:true,
-          opacity:0.14+P.rubor/100*0.5,depthWrite:false}));
-      blush.position.set(side*headR*0.55,-headR*0.33,headR*0.76);
-      blush.rotation.y=side*0.45;blush.renderOrder=5;head.add(blush);
-    });
-  }
-  var freckleMat=toon(0xd98a6a);
-  for(var fr2=0;fr2<10;fr2++){
-    var fside=fr2%2?1:-1;
-    var freck=mesh(new THREE.SphereGeometry(0.011,6,6),freckleMat,
-      fside*headR*(0.16+rng()*0.3),-headR*(0.26+rng()*0.12),headR*0.86);
-    freck.castShadow=false;head.add(freck);
-  }
 
   /* cabelo: base esculpida + mechas afuniladas em camadas + franja varrida */
   var hairVol=P.cabeloVolume/100;
-  var hairBase=addOutline(mesh(new THREE.SphereGeometry(headR*1.0*hairVol,44,34),
+  var excesso=Math.max(0,hairVol-1);
+  var baseVol=1+excesso*0.42; /* volume alto expande atrás/acima, sem virar bola sobre o rosto */
+  var hairBase=addOutline(mesh(new THREE.SphereGeometry(headR*1.0*baseVol,44,34),
     toon(hslColor(P.matizCabelo,74,30),{vertexColors:false}),
-    0,headR*0.34,-headR*0.34));
-  hairBase.scale.set(1.04,0.96,1.0);head.add(hairBase);
+    0,headR*(0.34+excesso*0.30),-headR*(0.34+excesso*0.62)));
+  hairBase.scale.set(1.04+excesso*0.18,0.96,1.0);head.add(hairBase);
   var nape=addOutline(mesh(new THREE.SphereGeometry(headR*0.82*Math.min(hairVol,1.05),32,24),
-    toon(hslColor(P.matizCabelo,74,27)),0,-headR*0.28,-headR*0.55));
+    toon(hslColor(P.matizCabelo,74,27)),0,-headR*0.28,-headR*(0.55+excesso*0.30)));
   nape.scale.set(1.05,0.9,0.8);head.add(nape);
 
   var lockGeo=lockGeometry();
@@ -1048,13 +1030,13 @@ function build(){
     var dir=new THREE.Vector3(Math.sin(phi)*Math.cos(theta),Math.cos(phi),Math.sin(phi)*Math.sin(theta));
     if(dir.z>0.40&&dir.y<0.42)continue;
     if(dir.y<-0.62)continue;
-    var base=dir.clone().multiplyScalar(headR*0.94*hairVol);
+    var base=dir.clone().multiplyScalar(headR*0.94*baseVol);
     base.y+=headR*0.26;base.z-=headR*0.20;
     var out=dir.clone();
     out.y+=dir.y>0.35?-0.05:-0.55;
     out.x*=1.35;out.z-=0.35;
     if(dir.z>0.15)out.y+=0.10;
-    var len=headR*(0.40+rng()*0.42)*hairVol*(dir.y>0.4?0.85:1.15);
+    var len=headR*(0.40+rng()*0.42)*Math.min(hairVol,1.22)*(dir.y>0.4?0.85:1.15);
     placeLock(base,out,len,0.55+rng()*0.55,lockHue(),27+rng()*15);
   }
   for(var fi=0;fi<nFringe;fi++){
@@ -1062,7 +1044,7 @@ function build(){
     var sweep=0.30;
     var fbase=new THREE.Vector3(fx,headR*(0.86-Math.abs(ft-0.5)*0.30),headR*0.58);
     var fdir=new THREE.Vector3((ft-0.5)*0.8+sweep,-1.0,0.30);
-    var flen=headR*(0.34+Math.sin(ft*Math.PI)*0.16+rng()*0.16)*hairVol;
+    var flen=headR*(0.34+Math.sin(ft*Math.PI)*0.16+rng()*0.16)*Math.min(hairVol,1.10);
     placeLock(fbase,fdir,flen,0.55+rng()*0.45,lockHue(),30+rng()*14);
   }
   [-1,1].forEach(function(side){
