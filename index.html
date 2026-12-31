@@ -152,7 +152,7 @@ var PARAMS=[
   ["cabeloFios","cabelo","Quantidade de mechas",35,180,1,105,"%","Densidade das mechas modeladas."],
   ["matizCabelo","cabelo","Cor do cabelo",205,302,1,262,"°","Trava dela: só azul-violeta de energia, 205°–302°."],
   ["cabeloBrilho","cabelo","Brilho de energia",0,100,1,74,"%","Pontinhas acesas no pixie."],
-  ["olhos","rosto","Tamanho dos olhos",45,155,1,112,"%","Olhões de galáxia."],
+  ["olhos","rosto","Tamanho dos olhos",35,155,1,112,"%","Olhões de galáxia."],
   ["olhoDist","rosto","Distância entre os olhos",60,140,1,100,"%",""],
   ["sorriso","rosto","Sorriso",-60,100,1,62,"","Negativo vira boquinha preocupada."],
   ["lingua","rosto","Linguinha pra fora",0,100,1,0,"%","A careta clássica."],
@@ -577,6 +577,13 @@ function lockGeometry(){
   geo.computeVertexNormals();
   return geo;
 }
+/* reserva do gerador principal os n sorteios que o cânone usa; o excedente vem de um lateral.
+   Assim um slider que muda a contagem não embaralha o resto da cena. */
+function bloco(rng,n){
+  var v=[],i=0;for(var k=0;k<n;k++)v.push(rng());
+  var extra=mulberry((v[0]*4294967296)>>>0);
+  return function(){return i<n?v[i++]:extra();};
+}
 var world=null,anim={};
 var stats={fios:0,celulas:0,aneis:0,vagalumes:0};
 
@@ -585,6 +592,7 @@ function build(){
   if(world){
     scene.remove(world);
     world.traverse(function(o){
+      if(o.isInstancedMesh)o.dispose();
       if(o.geometry)o.geometry.dispose();
       if(o.material&&o.material!==OUTLINE_MAT){
         (Array.isArray(o.material)?o.material:[o.material]).forEach(function(m){
@@ -743,11 +751,12 @@ function build(){
     for(var j=0;j<=70;j++){var t2=j/70,a=t2*Math.PI*15+side;helix.push([x+Math.cos(a)*0.115,-0.1+t2*4.8,-0.3+Math.sin(a)*0.115]);}
     var spiral=tube(helix,0.016,side<0?cyanNeon:pinkNeon,84);spiral.castShadow=false;swing.add(spiral);
     var nLeaf=Math.round(24*P.cipoFolhas/100);
+    var rFolha=bloco(rng,7*Math.round(24*CANON.cipoFolhas/100));
     for(var k=0;k<nLeaf;k++){
       var leaf=new THREE.Mesh(leafGeo,leafMats[k%3]);
-      leaf.position.set(x+(rng()-0.5)*0.42,0.05+rng()*4.5,-0.3+(rng()-0.5)*0.42);
-      leaf.rotation.set(rng()*1.6-0.8,rng()*Math.PI*2,rng()*1.8-0.9);
-      var ls=0.8+rng()*0.9;leaf.scale.set(ls,ls,1);
+      leaf.position.set(x+(rFolha()-0.5)*0.42,0.05+rFolha()*4.5,-0.3+(rFolha()-0.5)*0.42);
+      leaf.rotation.set(rFolha()*1.6-0.8,rFolha()*Math.PI*2,rFolha()*1.8-0.9);
+      var ls=0.8+rFolha()*0.9;leaf.scale.set(ls,ls,1);
       leaf.castShadow=true;swing.add(leaf);
     }
     for(var f=0;f<6;f++){
@@ -798,9 +807,10 @@ function build(){
   collar.rotation.x=Math.PI/2-0.25;collar.position.set(0,up(hipY)+1.44*tronco,0.03);
   collar.scale.set(1,1,0.8);upper.add(collar);
   var nBio=Math.round(P.biolum*0.5);
+  var rBio=bloco(rng,3*Math.round(CANON.biolum*0.5));
   for(var b=0;b<nBio;b++){
-    var ba=rng()*Math.PI*2,by=0.14+rng()*1.1,br=lerp(0.80,0.36,by/1.3);
-    var dot=mesh(new THREE.SphereGeometry(0.017+rng()*0.014,8,8),
+    var ba=rBio()*Math.PI*2,by=0.14+rBio()*1.1,br=lerp(0.80,0.36,by/1.3);
+    var dot=mesh(new THREE.SphereGeometry(0.017+rBio()*0.014,8,8),
       emissiveMat(b%3===0?0xff8fc0:0x7df2ff,1.0),
       Math.cos(ba)*br,up(hipY)+by*tronco,Math.sin(ba)*br);
     dot.castShadow=false;upper.add(dot);
@@ -868,7 +878,7 @@ function build(){
   });
 
   /* quatro asas folha-vitral em leque atrás dos ombros */
-  var wingTex=stainedTexture(rng,Math.round(P.vitralCelulas),P.equilibrio);
+  var wingTex=stainedTexture(bloco(rng,4*CANON.vitralCelulas+3*90),Math.round(P.vitralCelulas),P.equilibrio);
   stats.celulas=Math.round(P.vitralCelulas)*4;
   var wingMat=new THREE.MeshPhysicalMaterial({map:wingTex,emissive:0xffffff,emissiveMap:wingTex,
     emissiveIntensity:0.06+P.neonForca/100*0.18,transparent:true,opacity:0.92,roughness:0.2,
@@ -1078,8 +1088,9 @@ function build(){
     var strand=tube(pts2,0.022+rng()*0.014,
       toon(hslColor(lockHue(),82,36+rng()*12)),18);
     strand.castShadow=false;head.add(strand);
-    if(rng()<P.cabeloBrilho/100){
-      var tipGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:GLOW,color:rng()>0.5?0x53ecff:0xff7ac0,
+    var sBrilho=rng(),sCor=sBrilho<CANON.cabeloBrilho/100?rng():(sBrilho*1000)%1;
+    if(sBrilho<P.cabeloBrilho/100){
+      var tipGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:GLOW,color:sCor>0.5?0x53ecff:0xff7ac0,
         transparent:true,opacity:0.85,depthWrite:false,blending:THREE.AdditiveBlending}));
       tipGlow.scale.set(0.17,0.17,1);
       tipGlow.position.set(pts2[3][0],pts2[3][1],pts2[3][2]);
@@ -1124,17 +1135,20 @@ function build(){
   });
 
   /* cabo segmentado da cabeça ao rabinho enrolado */
-  var caboR=0.062*P.caboEspessura/100,serp=P.caboCurva/100,tailLen=P.rabinhoComp/100;
+  var caboR=0.062*P.caboEspessura/100,serp=P.caboCurva/100;
+  /* a ponta escala a partir do ponto de saída: curta não dobra pra trás; no cânone nada muda */
+  var saida=[1.48+serp*0.3,up(hipY)-0.26,0.30],kCauda=P.rabinhoComp/CANON.rabinhoComp,cauda=CANON.rabinhoComp/100;
+  function ponta(p){return [0,1,2].map(function(i){return saida[i]+(p[i]-saida[i])*kCauda;});}
   var cablePts=[
     [0,up(headY)+headR*1.06,-headR*0.38],
     [0.12,up(headY)+headR*0.38,-headR*1.10],
     [0.24,up(shoulderY)-0.08,-0.64],
     [0.44,up(hipY)+0.32,-0.56],
     [0.88+serp*0.25,up(hipY)+0.04,-0.16],
-    [1.48+serp*0.3,up(hipY)-0.26,0.30],
-    [1.98*tailLen+serp*0.2,up(hipY)-0.76,0.54],
-    [2.06*tailLen,up(hipY)-1.30*tailLen,0.60],
-    [1.74*tailLen,up(hipY)-1.60*tailLen,0.64]
+    saida,
+    ponta([1.98*cauda+serp*0.2,up(hipY)-0.76,0.54]),
+    ponta([2.06*cauda,up(hipY)-1.30*cauda,0.60]),
+    ponta([1.74*cauda,up(hipY)-1.60*cauda,0.64])
   ];
   var cableCurve=new THREE.CatmullRomCurve3(cablePts.map(function(p){return new THREE.Vector3(p[0],p[1],p[2]);}));
   var cable=new THREE.Mesh(new THREE.TubeGeometry(cableCurve,72,caboR,12,false),
@@ -1241,6 +1255,7 @@ function animate(now){
 }
 
 function resize(){
+  if(!glHost.clientWidth)return; /* 3D escondido: mantém o tamanho, senão o PNG encolhe */
   var w=glHost.clientWidth||320,h=glHost.clientHeight||460;
   var scale=Math.min(1,1280/w,920/h);
   renderer.setSize(Math.round(w*scale),Math.round(h*scale),false);
@@ -1361,9 +1376,11 @@ document.getElementById("btnCopy").addEventListener("click",function(ev){
   var txt=JSON.stringify(P,null,2);
   var done=function(){ev.target.textContent="Parâmetros copiados";setTimeout(function(){ev.target.textContent="Copiar parâmetros";},1800);};
   function fallback(){
-    var ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);
-    ta.select();try{document.execCommand("copy");done();}catch(e){}
+    var ta=document.createElement("textarea"),ok=false;ta.value=txt;document.body.appendChild(ta);
+    ta.select();try{ok=document.execCommand("copy");}catch(e){}
     document.body.removeChild(ta);
+    if(ok)return done();
+    ev.target.textContent="Não deu pra copiar";setTimeout(function(){ev.target.textContent="Copiar parâmetros";},1800);
   }
   if(navigator.clipboard&&navigator.clipboard.writeText)
     navigator.clipboard.writeText(txt).then(done,fallback);
