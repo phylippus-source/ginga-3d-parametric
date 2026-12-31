@@ -779,7 +779,7 @@ function build(){
     }
   });
   /* corpo: vestido sino com barra de pétalas, gola, coração de vitral */
-  var body=new THREE.Group();swing.add(body);anim.body=body;
+  var body=new THREE.Group();body.position.z=0.38*bt;swing.add(body);anim.body=body; /* sentada mais para a ponta: canelas livres da borda do grimório */
   var tronco=P.tronco/100,hipY=0.55,shoulderY=hipY+0.92*tronco;
   var topoTronco=hipY+1.12*tronco,vaoCabeca=0.14; /* sem pescoço: entre tronco e cabeça só o vão e o cabo */
   var upper=new THREE.Group();upper.position.set(0,hipY,0);
