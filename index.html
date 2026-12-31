@@ -635,6 +635,21 @@ function bloco(rng,n){
   var extra=mulberry((v[0]*4294967296)>>>0);
   return function(){return i<n?v[i++]:extra();};
 }
+/* luz e brilho não mudam geometria: aplicar direto, sem regenerar a cena */
+function aplicarLuzesDaCena(){
+  var luz=P.luzCena/100;
+  key.intensity=1.55*luz;
+  hemi.intensity=0.42*luz;
+  rimCyan.intensity=10*luz;
+  fillPink.intensity=5.5*luz;
+  frontSoft.intensity=1.8*luz;
+  if(bloomPass)bloomPass.strength=P.brilhoBloom/100*0.42;
+}
+var PARAMETROS_SEM_REGENERAR={luzCena:true,brilhoBloom:true,lampadaBrilho:true,coracaoPulso:true};
+function aoMudarParametro(chave){
+  if(PARAMETROS_SEM_REGENERAR[chave])aplicarLuzesDaCena();
+  else scheduleBuild();
+}
 var world=null,anim={};
 var stats={fios:0,celulas:0,aneis:0,vagalumes:0};
 
@@ -1244,13 +1259,7 @@ function build(){
   world.scale.setScalar(esc);
   swing.position.y=0.10;
   heartLight.position.set(0,(shoulderY-0.20)*esc+0.10,0.9);
-  var luz=P.luzCena/100;
-  key.intensity=1.55*luz;
-  hemi.intensity=0.42*luz;
-  rimCyan.intensity=10*luz;
-  fillPink.intensity=5.5*luz;
-  frontSoft.intensity=1.8*luz;
-  if(bloomPass)bloomPass.strength=P.brilhoBloom/100*0.42;
+  aplicarLuzesDaCena();
 
   document.getElementById("stats").textContent=
     PARAMS.length+" parâmetros · "+stats.fios+" mechas modeladas · "+
@@ -1384,12 +1393,12 @@ function contar(){
       inputs[k]=input;paramPorId[k]=p;
       input.addEventListener("input",function(){
         P[k]=parseFloat(input.value);
-        mostrar(p);contar();markPreset(-1);scheduleBuild();
+        mostrar(p);contar();markPreset(-1);aoMudarParametro(k);
       });
       wrap.querySelector(".reset").addEventListener("click",function(){
         if(Math.round(P[k])===p[6])return;
         P[k]=p[6];input.value=p[6];
-        mostrar(p);contar();markPreset(-1);scheduleBuild();
+        mostrar(p);contar();markPreset(-1);aoMudarParametro(k);
         aviso(true,p[2]+" voltou a "+p[6]+p[7]+".");
       });
     });
