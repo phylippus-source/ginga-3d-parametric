@@ -254,6 +254,7 @@ var glHost=document.getElementById("gl");
 var renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.6));
 renderer.shadowMap.enabled=true;
+renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
 renderer.shadowMap.type=THREE.PCFShadowMap;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1.0;
@@ -1261,12 +1262,19 @@ function build(){
   heartLight.position.set(0,(shoulderY-0.20)*esc+0.10,0.9);
   aplicarLuzesDaCena();
 
+  renderer.shadowMap.needsUpdate=true;
   document.getElementById("stats").textContent=
     PARAMS.length+" parâmetros · "+stats.fios+" mechas modeladas · "+
     stats.celulas+" células de vitral · "+stats.aneis+" anéis do cabo · "+
     stats.vagalumes+" vagalumes · semente "+Math.round(P.semente);
 }
 
+function renderizarCena(){
+  var bloomLigado=bloomPass&&bloomPass.strength>0.001;
+  if(composer&&bloomLigado)composer.render();
+  else renderer.render(scene,camera);
+}
+var quadro=0;
 var motionOn=true;
 var reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 if(reduced){motionOn=false;if(controls)controls.autoRotate=false;}
@@ -1307,7 +1315,8 @@ function animate(now){
         attr.needsUpdate=true;
       }
     }
-    if(composer)composer.render();else renderer.render(scene,camera);
+    if((quadro++%2)===0)renderer.shadowMap.needsUpdate=true;
+    renderizarCena();
   }catch(err){
     var el=document.getElementById("err");
     el.style.display="block";el.textContent="Algo quebrou na cena 3D: "+err.message;
@@ -1475,7 +1484,7 @@ document.getElementById("btnPng").addEventListener("click",function(){
     renderer.setPixelRatio(1);renderer.setSize(1080,1350,false);
     if(composer){composer.setPixelRatio(1);composer.setSize(1080,1350);}
     enquadrar(1080/1350,false);
-    if(composer)composer.render();else renderer.render(scene,camera);
+    renderer.shadowMap.needsUpdate=true;renderizarCena();
     renderer.domElement.toBlob(function(blob){
       if(!blob)return falhou();
       baixar(blob,"ginga-3d.png");
