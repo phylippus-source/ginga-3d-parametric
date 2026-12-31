@@ -256,3 +256,85 @@ Verificações aprovadas pelo auditor, sem defeito nos limites da UI: aritmétic
 - Evidência: reset individual não reacende preset idêntico; `parseFloat` sem `isFinite`/clamp; framebuffer pode ser 0 px; fallback de cópia frágil no iOS.
 - Correção mínima: recalcular preset correspondente; validar e limitar entrada; `Math.max(1,...)`; textarea fixa invisível, somente leitura, com seleção completa.
 - Status: pendente.
+
+## Checkpoint 3 — Desempenho mobile: quadro, regeneração, bloom, memória
+
+- Data: 2026-12-31
+- Status geral: pendente de decisão/aplicação item a item
+- Correção de grafia confirmada pelo auditor: **Poládiô, com acento, é a grafia canônica**; recomendação de alterar `index.html:1528` retirada. A divergência de A20 inverte para os arquivos `.md`, caso se queira alinhá-los depois.
+
+### Orçamento medido (estático) e estimativas no estado CANON
+
+| Métrica | Valor no CANON | Extremo dos sliders | Tipo |
+|---|---|---|---|
+| Draw calls — pass principal | ~605 | ~700+ | Contagem direta |
+| Draw calls — pass de sombra (1024×1024, a cada 2 quadros) | ~250 | ~300+ | Contagem direta |
+| Triângulos totais (cabelo + contorno = ~77k / ~120k) | ~140k–160k | ~210k–240k | Estimativa |
+| Texturas CanvasTexture recriadas por `build()` (6 canvases) | ~5,8 MB base (~7,7 MB c/ mipmaps) | igual | Contagem direta / Estimativa |
+| Tempo de um `build()` em celular intermediário | ~80–250 ms na main thread | ~120–320 ms | Estimativa |
+| Pegada de VRAM (texturas + shadow + PMREM + composer/bloom) | ~30–50 MB (+25–45 MB no PNG 1080×1350) | igual | Estimativa |
+
+Estimativas baseadas em GPU mobile tile-based típica Adreno/Mali com WebGL2 e HalfFloatType padrão do EffectComposer/r186.
+
+### P1 — Explosão de draw calls por falta de InstancedMesh e reuso
+- Local: `index.html:729–735, 755–764, 777–780, 823–854, 866–887, 1150–1166, 1226–1244`
+- Gravidade: Alta
+- Evidência: ~605 draw calls no pass principal + ~250 em sombra. Já usa InstancedMesh nas 306 mechas de cabelo (1081, 1145), mas instancia centenas de Mesh/Sprite individuais, muitos recriando BufferGeometry e Material idênticos em loops: 178–208 objetos nos cipós (52–82 folhas, 72 esferas de flores + 12 materiais, 54 esferas/materiais de glicínias), 54–96 anéis do cabo, 54 ticks/estrelas do halo, 31–50 pontos de bioluminescência, 30 fios + até 30 sprites no cabelo, 26 sprites bokeh (26 materiais), 16 pétalas do vestido e 16 fiapos da cauda. Em mobile, >150–200 draw calls/quadro já gargalam o driver CPU/WebGL.
+- Correção mínima: converter para InstancedMesh (com instanceColor) os 4 maiores grupos — folhas dos cipós, flores/glicínias, anéis do cabo e ticks/estrelas do halo; compartilhar geometrias unitárias e materiais por cor (corta ~350–400 draw calls).
+- Status: pendente.
+
+### P2 — Shadow map 1024×1024 re-renderizado a 15 FPS mesmo com cena estática
+- Local: `index.html:258–259, 292, 577, 582, 589, 829, 838–853, 1322`
+- Gravidade: Alta
+- Evidência: `if((quadro++%2)===0)renderer.shadowMap.needsUpdate=true;` (1322) roda incondicionalmente, mesmo com `motionOn=false` e sem arrasto, reprocessando ~250 meshes (incluindo folhas, pétalas minúsculas e 126 esferas de flores/glicínias) num mapa 1024×1024 a cada 2 quadros.
+- Correção mínima: atualizar `shadowMap.needsUpdate` apenas com movimento ativo (cadência menor, ex. a cada 4–6 quadros) ou após `build()`; desativar `castShadow` em folhas, flores, glicínias, pétalas e detalhes pequenos; reduzir mapSize para 512×512 em telas < 768 px.
+- Status: pendente.
+
+### P3 — Regeneração total em 34 de 38 parâmetros
+- Local: `index.html:330–517, 649–653, 675–1275, 1370–1374`
+- Gravidade: Alta
+- Evidência: apenas 4 parâmetros evitam `build()`. Arrastar escala, inclinacao, asaAbertura, neonForca ou sorriso dispara a cada 60 ms (1373) descarte e recriação completa da cena + repintura síncrona no CPU de 6 canvases (2× 640×640, 512×512, 640×320, 2× 256×320) e upload de ~7,7 MB (com mipmaps) para a GPU.
+- Correção mínima: (1) mover escala, inclinacao, asaAbertura e neonForca para atualização direta em `PARAMETROS_SEM_REGENERAR`; (2) cachear as 4 texturas procedurais por chave de dependência (semente, corpoTom, vitralCelulas, equilibrio); (3) subir debounce de 60 ms para 120–160 ms no `input`, ou reconstruir no `change` para parâmetros pesados.
+- Status: pendente.
+
+### P4 — preserveDrawingBuffer:true penaliza todo frame em GPU tile-based
+- Local: `index.html:255, 1492–1493`
+- Gravidade: Média
+- Evidência: força cópia do framebuffer a cada frame em Adreno/Mali/Apple, sendo útil só na exportação PNG — onde `btnPng` já chama `renderizarCena()` imediatamente antes de `toBlob()` (1492–1493).
+- Correção mínima: remover `preserveDrawingBuffer:true` do WebGLRenderer (255) e manter `renderizarCena()` imediatamente antes de `toBlob()` no mesmo tick.
+- Status: pendente.
+
+### P5 — Loop animate() roda continuamente em segundo plano ou com cena parada
+- Local: `index.html:1288–1329`
+- Gravidade: Média
+- Evidência: sem pausa via `document.visibilitychange`; com `motionOn === false` e `controls.autoRotate === false`, continua renderizando o composer completo 30 vezes por segundo sem alteração de câmera nem de cena.
+- Correção mínima: pausar `requestAnimationFrame` quando `document.hidden === true` (retomando ao voltar) e só renderizar quando movimento, autoRotate, interação de câmera (evento `change` do OrbitControls) ou `build()` marcarem flag dirty.
+- Status: pendente.
+
+### P6 — Custo de fillrate e VRAM do UnrealBloomPass em mobile
+- Local: `index.html:300–307, 1277–1281, 1341–1342`
+- Gravidade: Média
+- Evidência: múltiplos passes de blur em cadeia sobre a resolução total do composer (até DPR 1.3), ativo no preset padrão (`brilhoBloom = 52`) e com WebGLRenderTargets alocados/redimensionados em `resize()` mesmo com `brilhoBloom = 0`.
+- Correção mínima: meia resolução (`Math.round(w*0.5)`, `Math.round(h*0.5)`) para o UnrealBloomPass, ou desabilitar composer por padrão em mobile de tela estreita quando brilhoBloom não for alterado; só chamar `composer.setSize` quando `bloomPass.strength > 0.001`.
+- Status: pendente.
+
+### P7 — eyeTexture() pintada duas vezes idênticas e anisotropy = 8 fixo
+- Local: `index.html:324, 1019–1022`
+- Gravidade: Média
+- Evidência: loop `[-1, 1]` chama `eyeTexture(rng, 262)` duas vezes (1021), gerando duas texturas 256×320 e dois materiais para olhos simétricos (esquerdo já espelhado com `scale.x = -1`); `tex.anisotropy = 8` (324) aplicado a todas as CanvasTexture sem respeitar `renderer.capabilities.getMaxAnisotropy()`.
+- Correção mínima: gerar eyeTexture e MeshBasicMaterial uma vez fora do loop; limitar anisotropia com `Math.min(4, renderer.capabilities.getMaxAnisotropy())`, usando 1 para olhos/listras.
+- Status: pendente.
+
+### P8 — Contorno do cabelo dobra a maior geometria da cena
+- Local: `index.html:617, 1078–1083, 1145–1147`
+- Gravidade: Baixa
+- Evidência: `lockGeometry()` usa `ConeGeometry(0.17, 1, 9, 7)` (~126 tris × 306–478 mechas = ~38,5k–60k tris) e `lockOutline` duplica para ~77k–120k triângulos só nas mechas, mais da metade da geometria total.
+- Correção mínima: reduzir subdivisão para `(0.17, 1, 6, 5)` (~66 tris, corta ~48% dos vértices preservando a curva t*t) e avaliar outline mais leve ou dispensar `lockOutline` em telas < 768 px.
+- Status: pendente.
+
+### P9 — Pico de memória na exportação PNG 1080×1350
+- Local: `index.html:1488–1493`
+- Gravidade: Baixa (estimativa)
+- Evidência: `composer.setSize(1080, 1350)` realoca todos os WebGLRenderTargets do composer e da cadeia de mipmaps do bloom (estimativa: +25–45 MB de VRAM instantâneos), elevando risco de `webglcontextlost` em celulares com pouca RAM.
+- Correção mínima: se o composer falhar na alocação 1080×1350, ou em dispositivos com `navigator.deviceMemory <= 4`, fallback de exportação direta no renderer ou bloom em meia resolução durante a captura.
+- Status: pendente.
