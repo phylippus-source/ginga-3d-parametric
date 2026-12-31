@@ -520,3 +520,68 @@ Estimativas baseadas em GPU mobile tile-based típica Adreno/Mali com WebGL2 e H
 - Evidência: `alt` (110) e resumo de travas (172–173) omitem ausência de pescoço, cabeça pendurada pelo cabo pelo coração, rosto sem nariz e sem heterocromia/rubor; 164 cita o pacote do Dizenzo sem distinguir método de estilo.
 - Correção mínima: atualizar `alt` e lista de travas por `DESCRICAO-CANONICA-GINGA.md`, explicitando que do Dizenzo importa-se o método paramétrico e a inspiração estética chibi 3D é escolha do Phylippus, sem virar cânone da personagem.
 - Status: pendente.
+
+## Checkpoint 6 — Segurança, privacidade e licenças
+
+### Verificações aprovadas
+
+- Zero tráfego externo e zero telemetria: nenhuma chamada `fetch`, `XMLHttpRequest`, `WebSocket`, CDN, fonte remota ou script de terceiros; `index.html` opera 100% offline.
+- Superfície de execução limpa: sem `eval`, `new Function`, `document.write`, `postMessage`, leitura de query string/hash, `localStorage`, cookies ou APIs de hardware sensíveis. `navigator.clipboard.writeText` (`index.html:1519`) só mediante clique explícito.
+- Privacidade: nenhum e-mail, token, caminho local ou dado pessoal exposto em `index.html`; apenas nomes de contexto já declarados no repositório público (Ginga, Kura, Poládiô, Talaroa, Andrew Dizenzo).
+- Andrew Dizenzo (`anime-pilot`): nenhuma imagem de `prompt/` copiada; apenas links oficiais em `REFERENCIAS.md:51–55` e crédito de método em `index.html:169`.
+
+### S1 — Omissão do aviso de copyright e licença MIT do Three.js (r186) e addons
+- Local: `index.html:181` (e 271, 283, 300–306) vs `ESPECIFICACAO.md:37`
+- Gravidade: Média
+- Evidência: o bundle da linha 181 empacota Three.js r186 e addons (OrbitControls, RoomEnvironment, EffectComposer, RenderPass, UnrealBloomPass, OutputPass) sem cabeçalho de copyright/licença MIT; o repositório não tem `THIRD-PARTY-NOTICES.md` nem cópia da MIT, requisito formal da licença para redistribuição.
+- Correção mínima: preservar comentário de licença no topo do `<script>` da biblioteca e incluir texto integral da MIT em `THIRD-PARTY-NOTICES.md` na raiz.
+- Status: pendente.
+
+### S2 — Bundle Base64 opaco sem rastreabilidade de build e incompatível com CSP restrita
+- Local: `index.html:181`
+- Gravidade: Média
+- Evidência: ~1,15 MB de JS em `data:application/javascript;base64,...` sem manifesto de origem, lista de módulos, hash SHA-256 ou script reproduzível; código via `data:` em `<script src>` obriga liberar `data:` em `script-src` e costuma ser bloqueado por políticas rígidas.
+- Correção mínima: embutir bundle em `<script>` inline sem Base64 (cortando também o overhead de ~33% de A8) e documentar no `README.md` versão exata, addons e hash SHA-256.
+- Status: pendente.
+
+### S3 — Ausência de CSP defensiva e montagem da UI via `innerHTML`
+- Local: `index.html:4–7, 1394, 1398–1402, 1437`
+- Gravidade: Baixa
+- Evidência: sem `<meta http-equiv="Content-Security-Policy">`; `buildUI` e `buildPresets` concatenam strings em `innerHTML`. Hoje sem DOM-XSS explorável (dados estáticos), mas importação futura de JSON/preset externo abriria vetor.
+- Correção mínima: adicionar CSP defensiva após remover o `data:` da linha 181 e trocar `innerHTML` por `createElement` + `textContent`.
+- Status: pendente.
+
+### S4 — Licença autoral e direitos das ilustrações não declarados; metadados não verificados
+- Local: `README.md`, `index.html:110`, `referencias/`
+- Gravidade: Baixa
+- Evidência: licença do `anime-pilot` delimitada, mas sem licença do próprio código nem reserva expressa dos direitos das ilustrações oficiais da Ginga (`referencias/` e JPEG embutido em `index.html:110`); sem garantia documental de remoção de EXIF/IPTC/XMP.
+- Correção mínima: adicionar `LICENSE` ou seção no `README.md` separando licença do código e reserva das ilustrações; rodar strip de metadados nas imagens antes de republicar.
+- Status: pendente.
+
+## Panorama consolidado da auditoria
+
+| Checkpoint | Crítica | Alta | Média | Baixa | Foco principal |
+|---|---:|---:|---:|---:|---|
+| 1. Mapa e código limpo | 0 | 1 | 7 | 12 | `build()` de 601 linhas, código morto, docs divergentes, Base64 |
+| 2. Corretude | 0 | 3 | 6 | 3 | Race no PNG, `lampadaBrilho` inoperante, vazamento PMREM/`skinShade`, extremos |
+| 3. Desempenho mobile | 0 | 3 | 4 | 2 | ~605 draw calls, shadow map 15 FPS parado, 6 canvases por slider |
+| 4. UX / acessibilidade mobile | 0 | 3 | 4 | 2 | Sem zoom toque único, estouro da `.barra`, `.doca` em paisagem estreita |
+| 5. Fidelidade à Ginga | 4 | 4 | 2 | 2 | Vestido vs exoesqueleto, trajeto do cabo, orelhas de elfo, cabelo sólido, Witchpedia |
+| 6. Segurança, privacidade, licenças | 0 | 0 | 2 | 2 | Aviso MIT ausente, Base64 opaco, CSP/`innerHTML`, licença autoral |
+| **Total** | **4** | **14** | **25** | **23** | **66 achados verificáveis** (sobreposição intencional A7/F12 e A11/C3) |
+
+## Ordem de ataque recomendada
+
+1. **Identidade primeiro (F1–F10):** remover orelhas de elfo (F3), trocar vestido/pele por exoesqueleto segmentado (F1), refazer trajeto do cabo único sem pescoço (F2), tirar contorno duro/espetado do pixie (F4); depois Witchpedia (F5), olhos ovais curvados (F6), asas/antenas/coração (F7–F10).
+2. **Estabilidade e bugs reais (C1–C5, C7–C9):** race do PNG (C1), ligar `lampadaBrilho` (C2), fechar vazamentos `ensureEnv()`/`skinShade` (C3), travar loop de erro (C4), blindar contexto WebGL (C5).
+3. **Alívio imediato no celular (P1–P5, U1–U3):** instanciar folhas/flores/anéis/halo (P1), parar shadow map com cena estática (P2), cachear texturas e mover 4 sliders para atualização sem `build()` (P3), botões de zoom (U1), destravar layout estreito/paisagem (U2–U3).
+4. **Higiene estrutural e conformidade (A10, A14–A16, S1–S4):** fatiar `build()` em funções pequenas em IIFE, embutir Three.js sem Base64 mantendo aviso MIT, sincronizar `README.md`/`ESPECIFICACAO.md` (incluindo grafia Poládiô), fechar CSP/`innerHTML`.
+
+## Limitações honestas do escopo auditado
+
+- Sem execução em aparelho real: tempos de `build()` (~80–250 ms), VRAM (~30–50 MB), FPS, gestos, `toBlob` em Safari iOS/Chrome Android e VoiceOver/TalkBack são análise estática e estimativas.
+- Código minificado do Three.js (`index.html:181`) ignorado por regra da auditoria; auditadas apenas fronteira de uso, tamanho e licença.
+- Duas referências não enviadas avulsas: `referencias/ginga-2d-oficial.jpg` (JPEG embutido em Base64 em `index.html:110`, não renderizado como imagem) e `referencias/ginga-folha-de-vistas-cabeca-pendurada.jpg` (aferida pela descrição canônica).
+- Sem varredura binária completa de EXIF/IPTC/XMP nas imagens nem no payload de `index.html:110`.
+- Árvore de fontes modular original e `PROMPT-AUDITORIA.md` fora do pacote enviado.
+- Veredito estético final não provado por checklist: palavra visual final do Phylippus e da Ginga/Poládiô, item a item.
