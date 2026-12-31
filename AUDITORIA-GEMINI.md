@@ -1,0 +1,168 @@
+# Auditoria Gemini — apontamentos
+
+Registro para não esquecer as mudanças e sugestões da auditoria externa do Gemini.
+Auditoria somente leitura: nenhum achado abaixo foi aplicado ainda, salvo indicação contrária.
+
+- Data: 2026-12-31
+- Checkpoint: 1 — Mapa e achados gerais, incluindo conclusão com o mapa do `<script>` da aplicação (`index.html:182–1546`)
+- Base auditada: `main` em `dfa6902` (merge do checkpoint de desempenho)
+- Material lido: `index.html` auditável com 1.548 linhas preservadas e blocos Base64 das linhas 110 e 181 substituídos por placeholder; `README.md`; `ESPECIFICACAO.md`; `referencias/DESCRICAO-CANONICA-GINGA.md`; `referencias/REFERENCIAS.md`; imagens de referência recebidas
+- Status geral: pendente de decisão/aplicação item a item
+- Correção do Phylippus: **Poládiô, com acento, é a grafia correta. O achado A20 é inválido; não uniformizar para “Poladio”.**
+
+## Retificações do próprio auditor
+
+- A classe `.verdict`, citada em A4, é usada como seletor JS em `index.html:1531`; não é código morto.
+- Em A6, o JS em `index.html:329–380` implementa olhos facetados de mosca-espelho sem rubor; o texto desatualizado está em `ESPECIFICACAO.md:13–15`.
+
+## Achados
+
+### A1 — Duplicação de layout CSS
+- Local: `index.html:52, 55–56`
+- Gravidade: Baixa
+- Evidência: `.presets`, `.par` e `.quatro` repetem `display:grid;grid-template-columns:1fr 1fr;gap:8px;`.
+- Correção mínima: unificar em `.presets,.par,.quatro{display:grid;grid-template-columns:1fr 1fr;gap:8px;}`, mantendo `.presets button` separado.
+- Status: pendente.
+
+### A2 — Seletor CSS duplicado em linhas consecutivas
+- Local: `index.html:87–88`
+- Gravidade: Baixa
+- Evidência: duas regras `#verdictOut` seguidas.
+- Correção mínima: fundir em `#verdictOut{display:none;margin:12px 0 0;color:var(--ink);}`.
+- Status: pendente.
+
+### A3 — Regra CSS redundante
+- Local: `index.html:93`
+- Gravidade: Baixa
+- Evidência: `.doca{top:0;}` dentro de `@media(min-width:900px)` repete `top:0` já definido em `index.html:21`.
+- Correção mínima: remover a linha 93.
+- Status: pendente.
+
+### A4 — Nomenclatura inconsistente e classes CSS sem definição
+- Local: `index.html:36, 45, 118, 149`
+- Gravidade: Baixa
+- Evidência: `btnPng` usa `class="btn primary"`, mas `.btn` não tem regra própria; outros botões usam `.barra .primary` e `.secundario`. A classe `.verdict` não existe no `<style>`, mas é usada no JS em `index.html:1531`.
+- Correção mínima: trocar `.btn.primary` por `.primary` e `class="btn primary"` por `class="primary"`; manter `.verdict` como seletor JS ou renomear de forma explícita.
+- Status: pendente.
+
+### A5 — Tamanho do thumb do slider divergente entre motores
+- Local: `index.html:77, 79`
+- Gravidade: Baixa
+- Evidência: `::-webkit-slider-thumb` usa 32×32 px; `::-moz-range-thumb` usa 26×26 px.
+- Correção mínima: igualar o thumb do Firefox para 32×32 px ou usar variável CSS `--thumb:32px`.
+- Status: pendente.
+
+### A6 — Contradição documental sobre os olhos na versão 3D
+- Local: `index.html:166` versus `ESPECIFICACAO.md:13–15`
+- Gravidade: Média
+- Evidência: a especificação diz que a versão 3D usa olhos de galáxia com rubor; o `index.html` e o JS atual usam olhos facetados de mosca-espelho sem rubor.
+- Correção mínima: corrigir `ESPECIFICACAO.md:13–15` para refletir a implementação atual.
+- Status: pendente.
+
+### A7 — Textos de identidade desatualizados após a revisão de 2026-12-31
+- Local: `index.html:110, 172–173` versus `referencias/DESCRICAO-CANONICA-GINGA.md:27–45, 65–79`
+- Gravidade: Média
+- Evidência: o `alt` da imagem de referência e a lista de travas em “Sobre este teste” omitem ausência de pescoço, cabeça desconectada pendurada pelo cabo único que passa pelo coração até a cauda, rosto sem nariz e olhos sem heterocromia/rubor.
+- Correção mínima: atualizar o `alt` e o resumo de travas conforme a descrição canônica.
+- Status: pendente.
+
+### A8 — Overhead de Base64 no arquivo único e pré-carregamento oculto
+- Local: `index.html:110, 181`
+- Gravidade: Média (estimativa declarada)
+- Evidência: Three.js é carregado por `data:application/javascript;base64,...`; Base64 infla o payload em cerca de 33% (estimativa de ~950 KB de JS virando ~1,26 MB dentro dos ~1,33 MB totais). A imagem Base64 de `#refPane` também é decodificada/mantida no DOM mesmo no estado inicial “Só 3D”.
+- Correção mínima: embutir o JS minificado diretamente em `<script>...</script>`, sem Base64, mantendo arquivo único offline e cortando cerca de 300 KB estimados; avaliar carregamento preguiçoso da imagem de referência.
+- Status: pendente.
+
+### A9 — Divergência de inventário nos arquivos do repositório
+- Local: `README.md:14–18` versus `referencias/REFERENCIAS.md:20–45, 64–67`
+- Gravidade: Baixa
+- Evidência: o README referencia `PROMPT-AUDITORIA.md` e lista apenas 1 imagem de referência; `REFERENCIAS.md` cataloga 6 imagens e registra a exclusão da arte dos quatro como referência de identidade.
+- Correção mínima: sincronizar a seção de arquivos do README com o diretório real; manter a arte dos quatro fora das referências de identidade.
+- Status: pendente.
+
+### A10 — Função monolítica `build()` e sombreamento de variáveis
+- Local: `index.html:675–1275`; sombreamentos citados em `729/881`, `750/1196`, `722/756/940`
+- Gravidade: Alta
+- Evidência: `build()` tem 601 linhas e concentra cerca de 13 subdomínios: céu, chão, halo, grimório, cipós, tronco/vestido, coração, braços/pena, pernas/tarsos, asas, cabeça/rosto, cabelo/mechas, antenas, cabo/cauda e vagalumes. O uso de `var` faz nomes como `hr` e `b` mudarem de significado dentro da mesma função.
+- Correção mínima: quebrar em 12–13 funções pequenas, de 20–50 linhas, recebendo contexto `{P, rng, mats, geo, anim, stats}` — por exemplo `buildSky`, `buildBook`, `buildVines`, `buildTorso`, `buildWings`, `buildHead`, `buildHair`, `buildCable` — e trocar `var` por `const`/`let`.
+- Status: pendente.
+
+### A11 — Código morto: material `skinShade` nunca usado
+- Local: `index.html:686`
+- Gravidade: Média
+- Evidência: `skinShade` é criado a cada `build()`, nunca atribuído a um `Mesh` e, fora da árvore `world`, não passa por `descartarMundo()`.
+- Correção mínima: remover a linha 686.
+- Status: pendente.
+
+### A12 — Código morto: dicionário `paramPorId` nunca lido
+- Local: `index.html:1375, 1388`
+- Gravidade: Baixa
+- Evidência: `paramPorId` é inicializado e preenchido, sem leitura no resto do arquivo.
+- Correção mínima: remover `paramPorId` das linhas 1375 e 1388.
+- Status: pendente.
+
+### A13 — Parâmetro morto `hue` em `eyeTexture()`
+- Local: `index.html:330, 1021`
+- Gravidade: Baixa
+- Evidência: `eyeTexture(rng,hue)` recebe `262`, mas o corpo ignora `hue` e usa matizes literais.
+- Correção mínima: remover `hue` da assinatura e da chamada.
+- Status: pendente.
+
+### A14 — Divergência de especificação: parâmetros e seções
+- Local: `index.html:189–236` versus `README.md:5`, `ESPECIFICACAO.md:19`
+- Gravidade: Média
+- Evidência: o código tem 6 grupos e 38 parâmetros; a documentação declara 39 parâmetros em sete seções.
+- Correção mínima: atualizar README e especificação para “38 parâmetros em 6 seções”, salvo se um parâmetro/seção tiver sido removido sem querer.
+- Status: pendente.
+
+### A15 — Escopo global e mistura de idiomas
+- Local: `index.html:183–1545`
+- Gravidade: Média
+- Evidência: o código roda no escopo global com `var`, expondo cerca de 50 símbolos em `window`, e mistura inglês e português no mesmo nível (`build`/`descartarMundo`, `scheduleBuild`/`aoMudarParametro`, `renderizarCena`/`animate`).
+- Correção mínima: encapsular o script em IIFE com `"use strict"` e padronizar idioma e declarações `const`/`let`.
+- Status: pendente.
+
+### A16 — Tuplas posicionais mágicas em `PARAMS`
+- Local: `index.html:197–236, 237, 1376–1424, 1450–1453`
+- Gravidade: Média
+- Evidência: cada parâmetro é um array de 9 elementos lido por índices opacos `p[0]` a `p[8]` em vários pontos; mudar a ordem quebra limites, rótulos e sorteio silenciosamente.
+- Correção mínima: trocar por objetos nomeados `{id, group, label, min, max, step, def, unit, tip}` ou fábrica `defParam(...)`.
+- Status: pendente.
+
+### A17 — Duplicação de lógica e constantes mágicas
+- Local: `index.html:184–187` e `1325–1328`; `305` e `1501`; `1409–1410` e `1414–1415`; `1531` e `1533`
+- Gravidade: Baixa
+- Evidência: exibição de erro duplicada; teto de DPR `1.3` duplicado; sequência de mudança de parâmetro duplicada nos handlers `input` e `.reset`; consulta `.verdict button` repetida dentro do evento.
+- Correção mínima: extrair `showError(msg)`, constante `COMPOSER_MAX_DPR = 1.3`, `commitParamChange(p)` e guardar `verdictButtons` em constante.
+- Status: pendente.
+
+### A18 — Nomes crípticos e baixa legibilidade
+- Local: `index.html:238, 383–442, 634, 771, 861, 1196, 1296, 1362`
+- Gravidade: Baixa
+- Evidência: identificadores como `P`, `bt`, `up`, `hy`, `hr`, `hs`, `ct`, `tu`, `td`, `bse`, `ff`, `nFF`, `folga`, `bloco`, `pa/pa2`, `pt/pt2`, `i2/i3`, `t2`.
+- Correção mínima: renomear com intenção clara ao modularizar `build()`, por exemplo `params`, `bookScale`, `headRadius`, `heartSize`, `fireflyCount`.
+- Status: pendente.
+
+### A19 — Funções de textura e `buildUI` longas e acopladas a HTML em string
+- Local: `index.html:330–486, 1391–1421`
+- Gravidade: Baixa
+- Evidência: `eyeTexture`, `pageTexture` e `stainedTexture` acumulam vários desenhos num único callback; `buildUI` monta controles por concatenação de string com `innerHTML`.
+- Correção mínima: extrair helpers de desenho e separar `createParamControl(param)` em `buildUI`.
+- Status: pendente.
+
+### A20 — Grafia de Poládiô — achado inválido
+- Local citado: `index.html:1528` versus `ESPECIFICACAO.md:23`, `referencias/REFERENCIAS.md:21`
+- Gravidade citada: Baixa
+- Evidência citada: `index.html` grafa “Poládiô”, enquanto especificação e referências grafam “Poladio”.
+- Correção do Phylippus: **Poládiô, com acento, é a grafia correta. Não uniformizar para “Poladio”.** Se houver uniformização futura, ela deve levar os outros arquivos para “Poládiô”.
+- Status: inválido/descartado.
+
+## Próximos checkpoints previstos
+
+2. Corretude: extremos, NaN, vazamento, presets e exportação.
+3. Desempenho mobile: quadro, regeneração, bloom e memória.
+4. UX/acessibilidade mobile.
+5. Fidelidade à personagem.
+6. Segurança, privacidade, licenças e resumo final.
+
+Cada checkpoint deve parar para aprovação antes do seguinte.
