@@ -613,7 +613,7 @@ function leafShape(L,W){
 }
 /* mecha afunilada e curvada, com gradiente raiz escura -> ponta clara */
 function lockGeometry(){
-  var geo=new THREE.ConeGeometry(0.17,1,12,10,false);
+  var geo=new THREE.ConeGeometry(0.17,1,9,7,false);
   geo.translate(0,0.5,0);
   var pos=geo.attributes.position,colors=[];
   for(var i=0;i<pos.count;i++){
@@ -654,22 +654,27 @@ function aoMudarParametro(chave){
 var world=null,anim={};
 var stats={fios:0,celulas:0,aneis:0,vagalumes:0};
 
+/* descarta cada geometria, material e textura uma vez só, mesmo compartilhados */
+function descartarMundo(raiz){
+  scene.remove(raiz);
+  var geometrias=new Set(),materiais=new Set(),texturas=new Set();
+  raiz.traverse(function(o){
+    if(o.isInstancedMesh)o.dispose();
+    if(o.geometry)geometrias.add(o.geometry);
+    if(o.material&&o.material!==OUTLINE_MAT)
+      (Array.isArray(o.material)?o.material:[o.material]).forEach(function(m){materiais.add(m);});
+  });
+  materiais.forEach(function(m){
+    if(m.map&&m.map!==GLOW&&m.map!==STRIPES)texturas.add(m.map);
+    if(m.emissiveMap&&m.emissiveMap!==m.map)texturas.add(m.emissiveMap);
+    m.dispose();
+  });
+  texturas.forEach(function(t){t.dispose();});
+  geometrias.forEach(function(g){g.dispose();});
+}
 function build(){
   ensureEnv();
-  if(world){
-    scene.remove(world);
-    world.traverse(function(o){
-      if(o.isInstancedMesh)o.dispose();
-      if(o.geometry)o.geometry.dispose();
-      if(o.material&&o.material!==OUTLINE_MAT){
-        (Array.isArray(o.material)?o.material:[o.material]).forEach(function(m){
-          if(m.map&&m.map!==GLOW&&m.map!==STRIPES)m.map.dispose();
-          if(m.emissiveMap&&m.emissiveMap!==m.map)m.emissiveMap.dispose();
-          m.dispose();
-        });
-      }
-    });
-  }
+  if(world)descartarMundo(world);
   var rng=mulberry(Math.round(P.semente)*104729+7);
   world=new THREE.Group();scene.add(world);
   var swing=new THREE.Group();world.add(swing);
@@ -983,7 +988,7 @@ function build(){
   var headR=0.78*P.cabeca/100,headY=topoTronco+vaoCabeca+headR*1.04;
   var gancho=new THREE.Group();gancho.position.set(0,up(headY)+headR*0.88,0.03+headR*0.45);upper.add(gancho);anim.head=gancho;
   var head=new THREE.Group();head.position.set(0,-headR*0.88,-headR*0.45);gancho.add(head);
-  var skullGeo=new THREE.SphereGeometry(headR,52,40);
+  var skullGeo=new THREE.SphereGeometry(headR,40,30);
   (function(){
     var pos=skullGeo.attributes.position;
     for(var i=0;i<pos.count;i++){
@@ -1058,11 +1063,11 @@ function build(){
   var hairVol=P.cabeloVolume/100;
   var excesso=Math.max(0,hairVol-1);
   var baseVol=1+excesso*0.42; /* volume alto expande atrás/acima, sem virar bola sobre o rosto */
-  var hairBase=addOutline(mesh(new THREE.SphereGeometry(headR*1.0*baseVol,44,34),
+  var hairBase=addOutline(mesh(new THREE.SphereGeometry(headR*1.0*baseVol,36,28),
     toon(hslColor(P.matizCabelo,74,30),{vertexColors:false}),
     0,headR*(0.34+excesso*0.30),-headR*(0.34+excesso*0.62)));
   hairBase.scale.set(1.04+excesso*0.18,0.96,1.0);head.add(hairBase);
-  var nape=addOutline(mesh(new THREE.SphereGeometry(headR*0.82*Math.min(hairVol,1.05),32,24),
+  var nape=addOutline(mesh(new THREE.SphereGeometry(headR*0.82*Math.min(hairVol,1.05),28,20),
     toon(hslColor(P.matizCabelo,74,27)),0,-headR*0.28,-headR*(0.55+excesso*0.30)));
   nape.scale.set(1.05,0.9,0.8);head.add(nape);
 
@@ -1213,7 +1218,7 @@ function build(){
     ponta(1.86,0.24,0.30)
   ];
   var cableCurve=new THREE.CatmullRomCurve3(cablePts.map(function(p){return new THREE.Vector3(p[0],p[1],p[2]);}),false,"centripetal");
-  var cable=new THREE.Mesh(new THREE.TubeGeometry(cableCurve,160,caboR,12,false),
+  var cable=new THREE.Mesh(new THREE.TubeGeometry(cableCurve,120,caboR,10,false),
     toon(0xd9a84e));
   cable.castShadow=true;upper.add(addOutline(cable));
   var nSeg=Math.round(P.caboSeg)*3;stats.aneis=nSeg;
