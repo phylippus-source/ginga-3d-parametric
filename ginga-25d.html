@@ -192,14 +192,14 @@ var PARAMS=[
   ["antenaCurva","cabeca","Curvatura das antenas",30,94,1,62,"","Quanto elas arqueiam pros lados."],
   ["lampadaTam","cabeca","Tamanho das lampadinhas",25,260,1,108,"%","Ciano de um lado, rosa do outro."],
   ["lampadaBrilho","cabeca","Brilho das lampadinhas",0,160,1,88,"%",""],
-  ["caboEspessura","cabo","Espessura do cabo",90,125,1,104,"%","O cabo segmentado da espinha."],
-  ["caboCurva","cabo","Curvatura do cabo",45,80,1,62,"","Quanto ele serpenteia até o rabinho."],
-  ["caboSeg","cabo","Divisões do cabo",8,34,1,20,"","Anéis coloridos ao longo do cabo."],
-  ["rabinhoComp","cabo","Comprimento do rabinho",35,180,1,104,"%","A ponta enrolada depois da cintura."],
-  ["asaTam","asas","Tamanho das asas",95,118,1,106,"%","As quatro, sempre — é trava."],
-  ["asaAbertura","asas","Abertura das asas",58,80,1,68,"","0 = recolhidas, 100 = leque erguido."],
-  ["vitralCelulas","asas","Células do vitral",3,8,1,5,"","Peças grandes e poucas, como manda o cânone."],
-  ["neonForca","asas","Força do neon",45,80,1,66,"%","Brilho do vitral e dos contornos."],
+  ["caboEspessura","cabo","Espessura do cabo",74,150,1,104,"%","O cabo segmentado da espinha."],
+  ["caboCurva","cabo","Curvatura do cabo",28,96,1,62,"","Quanto ele serpenteia até o rabinho."],
+  ["caboSeg","cabo","Divisões do cabo",4,52,1,20,"","Anéis coloridos ao longo do cabo."],
+  ["rabinhoComp","cabo","Comprimento do rabinho",20,240,1,104,"%","A ponta enrolada depois da cintura."],
+  ["asaTam","asas","Tamanho das asas",86,132,1,106,"%","As quatro, sempre — é trava."],
+  ["asaAbertura","asas","Abertura das asas",38,100,1,68,"","0 = recolhidas, 100 = leque erguido."],
+  ["vitralCelulas","asas","Células do vitral",2,12,1,5,"","Peças grandes e poucas, como manda o cânone."],
+  ["neonForca","asas","Força do neon",25,110,1,66,"%","Brilho do vitral e dos contornos."],
   ["equilibrio","asas","Cor das asas: ciano ou rosa",-100,100,1,0,"","Negativo puxa pro ciano, positivo pro rosa."],
   ["coracaoTam","corpo","Tamanho do coração",45,180,1,104,"%","Coração de vitral no peito."],
   ["coracaoPulso","corpo","Pulso do coração",0,100,1,58,"%","Ritmo da batida quando o movimento está ligado."],
@@ -282,9 +282,9 @@ var FRAG=[
 "   a*=1.0-step(hash(floor(vArt/3.0)).x,uThin*cab);c+=vec3(0.75,0.85,1.0)*step(0.93,hash(floor(vArt/4.0)).y)*0.5*cab;}}",
 " if(uTipo==2.0){float az=step(0.52,h.x)*step(h.x,0.72)*smoothstep(0.25,0.5,h.y);c*=1.0+uTom*az;}", /* corpo */
 " if(uTipo==3.0){", /* asas */
-"  c*=1.0+uNeon;vec3 alvo=uTint<0.0?vec3(0.35,0.95,1.0):vec3(1.0,0.45,0.8);c=mix(c,alvo*dot(c,vec3(0.4,0.45,0.25))*1.15,abs(uTint)*0.75);",
+"  c*=1.0+uNeon;vec3 alvo=uTint<0.0?vec3(0.35,0.95,1.0):vec3(1.0,0.45,0.8);c=mix(c,alvo*dot(c,vec3(0.4,0.45,0.25))*1.3,clamp(abs(uTint)*0.85,0.0,0.92));",
 "  if(uCells>0.0){vec2 p=vArt/(320.0/uCells);vec2 i=floor(p),f=fract(p);float d1=8.,d2=8.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(float(x),float(y));vec2 r=g+hash(i+g)-f;float d=dot(r,r);if(d<d1){d2=d1;d1=d;}else if(d<d2)d2=d;}",
-"   vec3 cel=rgb(vec3(fract(0.52+hash(i).x*0.35),0.75,0.95));c=mix(c,cel*dot(c,vec3(0.5,0.5,0.4))*1.5,0.45);c=mix(c,vec3(0.95,0.78,0.35),(1.0-smoothstep(0.01,0.16,d2-d1))*0.9);}}",
+"   vec3 cel=rgb(vec3(fract(0.52+hash(i).x*0.5),0.85,0.98));c=mix(c,cel*dot(c,vec3(0.5,0.5,0.4))*1.7,0.75);c=mix(c,vec3(0.98,0.8,0.35),(1.0-smoothstep(0.005,0.22,d2-d1))*0.95);}}",
 " gl_FragColor=vec4(c*uLight,a);}"].join("\n");
 
 var MESHES={};
@@ -326,13 +326,13 @@ function maisPerto(linha,x,y){
 function ponto(linha,u){var s=u*(linha.length-1),i=Math.min(linha.length-2,Math.floor(s)),t=s-i,a=linha[i],b=linha[i+1];
   return {x:lerp(a[0],b[0],t),y:lerp(a[1],b[1],t),dx:b[0]-a[0],dy:b[1]-a[1]};}
 function formaCabo(x,y){
-  var n=maisPerto(ARCO,x,y),e=P.caboEspessura/CANON.caboEspessura,c=(P.caboCurva-CANON.caboCurva)/100;
+  var n=maisPerto(ARCO,x,y),e=1+(P.caboEspessura/CANON.caboEspessura-1)*1.3,c=(P.caboCurva-CANON.caboCurva)/100;
   var meio=Math.sin(Math.PI*n.u); /* pontas presas: topo da cabeça e nuca */
-  return [n.x+(x-n.x)*e+c*55*meio*Math.sin(Math.PI*2*n.u),n.y+(y-n.y)*e-c*80*meio];
+  return [n.x+(x-n.x)*e+c*90*meio*Math.sin(Math.PI*2*n.u),n.y+(y-n.y)*e-c*130*meio];
 }
 function formaCauda(x,y){
-  var n=maisPerto(CAUDA,x,y),e=P.caboEspessura/CANON.caboEspessura,c=(P.caboCurva-CANON.caboCurva)/100,l=P.rabinhoComp/CANON.rabinhoComp;
-  var px=n.x+(x-n.x)*e,py=n.y+(y-n.y)*e-c*60*Math.sin(Math.PI*n.u*1.5);
+  var n=maisPerto(CAUDA,x,y),e=1+(P.caboEspessura/CANON.caboEspessura-1)*1.3,c=(P.caboCurva-CANON.caboCurva)/100,l=1+(P.rabinhoComp/CANON.rabinhoComp-1)*1.15;
+  var px=n.x+(x-n.x)*e,py=n.y+(y-n.y)*e-c*100*Math.sin(Math.PI*n.u*1.5);
   return [612+(px-612)*l,614+(py-614)*l];
 }
 function formaAntena(cor){ /* cor: dados da antena */
@@ -398,7 +398,7 @@ function aneis(grupoD,g,linha,forma,n,raio){
     var q=ponto(linha,i/n),l=Math.hypot(q.dx,q.dy)||1,nx=-q.dy/l*raio,ny=q.dx/l*raio;
     var a=forma(q.x+nx,q.y+ny),b=forma(q.x-nx,q.y-ny);
     var va=V(g,a[0],a[1]),vb=V(g,b[0],b[1]),meio=va.clone().add(vb).multiplyScalar(0.5);
-    var comp=va.distanceTo(vb),m=new THREE.Mesh(new THREE.PlaneGeometry(comp,7/250),mat);
+    var comp=va.distanceTo(vb),m=new THREE.Mesh(new THREE.PlaneGeometry(comp,(5+P.caboSeg*0.35)/250),mat);
     m.position.copy(meio);m.rotation.z=Math.atan2(vb.y-va.y,vb.x-va.x);m.renderOrder=ORDEM.aneis;grupoD.add(m);
   }
 }
@@ -484,11 +484,11 @@ function aplicar(){
     var f=formaAntena(ANT[n]);deformar(n,f);var q=f(ANT[n].lx,ANT[n].ly);local(G[n],q[0],q[1],LUZ[n]);
   });
   deformar("arco",formaCabo);deformar("cauda",formaCauda);
-  var at=rel("asaTam"),ab=(P.asaAbertura-CANON.asaAbertura)*0.0055;
+  var at=1+(rel("asaTam")-1)*1.35,ab=(P.asaAbertura-CANON.asaAbertura)*0.0095;
   [["asaE",1,260,470],["asaD",-1,770,440]].forEach(function(w){
     var g=G[w[0]];g.scale.setScalar(at);g.userData.rz=-w[1]*ab;g.rotation.z=g.userData.rz;
     var mu=MESHES[w[0]].material.uniforms;
-    mu.uNeon.value=(P.neonForca-CANON.neonForca)/140;mu.uTint.value=P.equilibrio/100;
+    mu.uNeon.value=(P.neonForca-CANON.neonForca)/75;mu.uTint.value=Math.sign(P.equilibrio)*Math.pow(Math.abs(P.equilibrio)/100,0.7)*1.15;
     mu.uCells.value=P.vitralCelulas===CANON.vitralCelulas?0:P.vitralCelulas;
     local(g,w[2],w[3],LUZ[w[0]]);
   });
@@ -499,7 +499,7 @@ function aplicar(){
   var lb=P.lampadaBrilho/100,lt=1+(rel("lampadaTam")-1)*1.2;
   ["antE","antD"].forEach(function(n){LUZ[n].scale.setScalar(0.55*lt*(0.5+0.5*bl)*(0.45+lb));LUZ[n].material.opacity=Math.min(1,lb*0.95)*Math.min(1.6,0.4+0.6*bl);});
   LUZ.coracao.scale.setScalar(0.36*ct);LUZ.coracao.material.opacity=0.3*bl;
-  ["asaE","asaD"].forEach(function(n){LUZ[n].scale.setScalar(1.15*at);LUZ[n].material.opacity=clamp(P.neonForca/100*0.045*bl,0,0.18);});
+  ["asaE","asaD"].forEach(function(n){LUZ[n].scale.setScalar(1.15*at);LUZ[n].material.opacity=clamp((0.03+(P.neonForca-CANON.neonForca)*0.004)*bl,0,0.32);});
   decorar();
   var st=document.getElementById("stats");
   if(st)st.textContent="Camadas da arte: "+Object.keys(MESHES).length+". Peças desenhadas: "+(D.pernas.children.length+D.folhas.children.length+D.ar.children.length+D.bio.children.length)+".";
