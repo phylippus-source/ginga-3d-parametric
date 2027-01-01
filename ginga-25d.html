@@ -192,15 +192,15 @@ var PARAMS=[
   ["antenaCurva","cabeca","Curvatura das antenas",-60,200,1,62,"","Quanto elas arqueiam pros lados."],
   ["lampadaTam","cabeca","Tamanho das lampadinhas",15,500,1,108,"%","Ciano de um lado, rosa do outro."],
   ["lampadaBrilho","cabeca","Brilho das lampadinhas",0,400,1,88,"%",""],
-  ["caboEspessura","cabo","Espessura do cabo",74,150,1,104,"%","O cabo segmentado da espinha."],
-  ["caboCurva","cabo","Curvatura do cabo",28,96,1,62,"","Quanto ele serpenteia até o rabinho."],
-  ["caboSeg","cabo","Divisões do cabo",4,52,1,20,"","Anéis coloridos ao longo do cabo."],
-  ["rabinhoComp","cabo","Comprimento do rabinho",20,240,1,104,"%","A ponta enrolada depois da cintura."],
-  ["asaTam","asas","Tamanho das asas",86,132,1,106,"%","As quatro, sempre — é trava."],
-  ["asaAbertura","asas","Abertura das asas",38,100,1,68,"","0 = recolhidas, 100 = leque erguido."],
-  ["vitralCelulas","asas","Células do vitral",2,12,1,5,"","Peças grandes e poucas, como manda o cânone."],
-  ["neonForca","asas","Força do neon",25,110,1,66,"%","Brilho do vitral e dos contornos."],
-  ["equilibrio","asas","Cor das asas: ciano ou rosa",-100,100,1,0,"","Negativo puxa pro ciano, positivo pro rosa."],
+  ["caboEspessura","cabo","Espessura do cabo",25,320,1,104,"%","O cabo segmentado da espinha."],
+  ["caboCurva","cabo","Curvatura do cabo",-120,260,1,62,"","Quanto ele serpenteia até o rabinho."],
+  ["caboSeg","cabo","Divisões do cabo",0,160,1,20,"","Anéis coloridos ao longo do cabo."],
+  ["rabinhoComp","cabo","Comprimento do rabinho",15,500,1,104,"%","A ponta enrolada depois da cintura."],
+  ["asaTam","asas","Tamanho das asas",30,280,1,106,"%","As quatro, sempre — é trava."],
+  ["asaAbertura","asas","Abertura das asas",-80,220,1,68,"","Negativo recolhe pra baixo, positivo ergue o leque."],
+  ["vitralCelulas","asas","Células do vitral",1,40,1,5,"","Peças grandes e poucas, como manda o cânone."],
+  ["neonForca","asas","Força do neon",0,300,1,66,"%","Brilho do vitral e dos contornos."],
+  ["equilibrio","asas","Cor das asas: ciano ou rosa",-300,300,1,0,"","Negativo puxa pro ciano, positivo pro rosa."],
   ["coracaoTam","corpo","Tamanho do coração",30,240,1,104,"%","Coração de vitral no peito."],
   ["coracaoPulso","corpo","Pulso do coração",0,160,1,58,"%","Ritmo da batida quando o movimento está ligado."],
   ["tarsosComp","corpo","Comprimento das patas",0,260,1,0,"%","Patas desenhadas: 0 esconde (a pose original não mostra)."],
@@ -284,7 +284,7 @@ var FRAG=[
 " if(uTipo==3.0){", /* asas */
 "  c*=1.0+uNeon;vec3 alvo=uTint<0.0?vec3(0.35,0.95,1.0):vec3(1.0,0.45,0.8);c=mix(c,alvo*dot(c,vec3(0.4,0.45,0.25))*1.3,clamp(abs(uTint)*0.85,0.0,0.92));",
 "  if(uCells>0.0){vec2 p=vArt/(320.0/uCells);vec2 i=floor(p),f=fract(p);float d1=8.,d2=8.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(float(x),float(y));vec2 r=g+hash(i+g)-f;float d=dot(r,r);if(d<d1){d2=d1;d1=d;}else if(d<d2)d2=d;}",
-"   vec3 cel=rgb(vec3(fract(0.52+hash(i).x*0.5),0.85,0.98));c=mix(c,cel*dot(c,vec3(0.5,0.5,0.4))*1.45,0.38+0.045*abs(uCells-5.0));c=mix(c,vec3(0.98,0.8,0.35),(1.0-smoothstep(0.005,0.22,d2-d1))*0.95);}}",
+"   vec3 cel=rgb(vec3(fract(0.52+hash(i).x*0.5),0.85,0.98));c=mix(c,cel*dot(c,vec3(0.5,0.5,0.4))*1.45,min(0.85,0.38+0.045*abs(uCells-5.0)));c=mix(c,vec3(0.98,0.8,0.35),(1.0-smoothstep(0.005,0.22,d2-d1))*0.95);}}",
 " gl_FragColor=vec4(c*uLight,a);}"].join("\n");
 
 var MESHES={};
@@ -398,7 +398,7 @@ function aneis(grupoD,g,linha,forma,n,raio){
     var q=ponto(linha,i/n),l=Math.hypot(q.dx,q.dy)||1,nx=-q.dy/l*raio,ny=q.dx/l*raio;
     var a=forma(q.x+nx,q.y+ny),b=forma(q.x-nx,q.y-ny);
     var va=V(g,a[0],a[1]),vb=V(g,b[0],b[1]),meio=va.clone().add(vb).multiplyScalar(0.5);
-    var comp=va.distanceTo(vb),m=new THREE.Mesh(new THREE.PlaneGeometry(comp,(4+P.caboSeg*0.18)/250),mat);
+    var comp=va.distanceTo(vb),m=new THREE.Mesh(new THREE.PlaneGeometry(comp,Math.min(14,4+P.caboSeg*0.18)/250),mat);
     m.position.copy(meio);m.rotation.z=Math.atan2(vb.y-va.y,vb.x-va.x);m.renderOrder=ORDEM.aneis;grupoD.add(m);
   }
 }
@@ -488,7 +488,7 @@ function aplicar(){
   [["asaE",1,260,470],["asaD",-1,770,440]].forEach(function(w){
     var g=G[w[0]];g.scale.setScalar(at);g.userData.rz=-w[1]*ab;g.rotation.z=g.userData.rz;
     var mu=MESHES[w[0]].material.uniforms;
-    mu.uNeon.value=(P.neonForca-CANON.neonForca)/75;mu.uTint.value=Math.sign(P.equilibrio)*Math.pow(Math.abs(P.equilibrio)/100,0.7)*1.15;
+    mu.uNeon.value=(P.neonForca-CANON.neonForca)/75;mu.uTint.value=Math.sign(P.equilibrio)*Math.min(1.7,Math.pow(Math.abs(P.equilibrio)/100,0.7)*1.15);
     mu.uCells.value=P.vitralCelulas===CANON.vitralCelulas?0:P.vitralCelulas;
     local(g,w[2],w[3],LUZ[w[0]]);
   });
