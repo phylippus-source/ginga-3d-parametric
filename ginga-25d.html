@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ginga 2.5D, bancada de teste</title>
+<!--
+  Ginga 2.5D — camadas texturizadas da arte oficial do Poládiô sobre Three.js.
+  A identidade dela é a 2D; isto é bancada de comparação, não cânone.
+  Three.js r186 © 2010-2025 three.js authors — licença MIT (ver THIRD-PARTY-NOTICES.md).
+  Arte: referências oficiais em referencias/ (direitos do Poládiô; ver README).
+-->
+<style>
+:root{--fundo:#0b1026;--painel:#141b3d;--borda:#2b3a7a;--texto:#eef2ff;--suave:#aab6e8;--acento:#39d5f0;--rosa:#ff7eb0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fundo);color:var(--texto);font:16px/1.45 system-ui,sans-serif}
+header{padding:14px 16px 4px}h1{font-size:22px;margin:0}.sub{color:var(--suave);margin:2px 0 10px}
+.palco{display:grid;grid-template-columns:1fr 1fr;gap:0;margin:0 12px;border:1px solid var(--borda);border-radius:14px;overflow:hidden;background:#111838}
+.palco.solo{grid-template-columns:1fr}.palco.solo #refPane{display:none}
+.rotulo{padding:8px;text-align:center;background:#0e1430;color:var(--suave);font-size:14px}
+#cena{position:relative;height:min(62svh,560px);touch-action:none;cursor:grab}
+#cena:active{cursor:grabbing}#cena canvas{display:block;width:100%;height:100%}
+#refPane{background:#111838;display:flex;flex-direction:column}
+#refPane img{flex:1;min-height:0;width:100%;object-fit:contain;background:#fff}
+.barra{position:sticky;bottom:0;display:flex;flex-wrap:wrap;gap:8px;padding:10px 12px;background:rgba(11,16,38,.94);border-top:1px solid var(--borda)}
+button{min-height:48px;padding:10px 14px;border-radius:12px;border:1px solid var(--borda);background:var(--painel);color:var(--texto);font-size:15px;cursor:pointer}
+button[aria-pressed="true"]{border-color:var(--acento);box-shadow:inset 0 0 0 1px var(--acento)}
+button.primary{background:var(--acento);color:#06222b;font-weight:700;flex:1 1 auto}
+button:focus-visible,input:focus-visible{outline:3px solid var(--rosa);outline-offset:2px}
+section{margin:14px 12px}h2{font-size:18px}
+.presets{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+details{border:1px solid var(--borda);border-radius:12px;padding:8px 12px;margin:8px 0;background:var(--painel)}
+summary{min-height:40px;display:flex;align-items:center;cursor:pointer;font-weight:600}
+.linha{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;padding:6px 0}
+.linha output{color:var(--acento);font-variant-numeric:tabular-nums}
+.linha input{grid-column:1/-1;width:100%;min-height:36px}
+#estado{padding:0 16px;color:var(--suave);min-height:24px}
+@media(max-width:420px){.presets{grid-template-columns:1fr 1fr}#cena{height:52svh}}
+@media(max-height:520px){.barra{position:static}#cena{height:38svh}}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://unpkg.com/three@0.186.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.186.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<header>
+<h1>Ginga 2.5D, bancada de teste</h1>
+<p class="sub">A identidade dela é a 2D. Camadas da arte oficial, câmera em cone de ±20°.</p>
+</header>
+
+<div class="palco" id="palco">
+  <div>
+    <div class="rotulo">2.5D (teste)</div>
+    <div id="cena" role="img" aria-label="Cena 2.5D interativa da Ginga em camadas da arte oficial"></div>
+  </div>
+  <div id="refPane">
+    <div class="rotulo">2D dela (identidade)</div>
+    <img src="referencias/ginga-2d-oficial.jpg" alt="Arte 2D oficial da Ginga sentada no grimório-balanço Witchpedia">
+  </div>
+</div>
+<p id="estado" role="status" aria-live="polite"></p>
+
+<div class="barra">
+  <button id="btnSolo" aria-pressed="false">○ Só 2.5D</button>
+  <button id="btnCom" aria-pressed="true">✓ Com a 2D</button>
+  <button id="btnPng" class="primary">Baixar PNG</button>
+</div>
+
+<section>
+<h2>Presets</h2>
+<div class="presets" id="presets"></div>
+</section>
+
+<section>
+<h2>Câmera</h2>
+<div class="presets">
+  <button id="btnFrente">Ver de frente</button>
+  <button id="btnTresQuartos">Ângulo 3/4</button>
+  <button id="btnZoomMais">Aproximar +</button>
+  <button id="btnZoomMenos">Afastar −</button>
+</div>
+<p class="sub">Arraste para girar no cone, pinça ou botões para zoom. Sem vista lateral de papel.</p>
+</section>
+
+<section id="controles"><h2>Parâmetros</h2></section>
+
+<section>
+<button id="btnJson">Copiar parâmetros (JSON)</button>
+<button id="btnReset">↺ Voltar ao cânone</button>
+</section>
+
+<script type="module">
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+
+/* ---------- parâmetros (nenhum slider reconstrói a cena) ---------- */
+const PADRAO = {
+  escala:100, inclinacao:0, cabeca:100, olhos:100,
+  cabeloVolume:100, matizCabelo:0, cabeloFluidez:35, cabeloBrilho:40,
+  asaTam:100, asaAbertura:20, neonForca:45, equilibrio:0,
+  coracaoTam:100, coracaoPulso:40, lampadaBrilho:55, telaBrilho:45,
+  luzCena:100, brilhoBloom:35, vagalumes:40, moldura:35, movimento:1
+};
+const GRUPOS = [
+  ['Cabeça e cabelo', [['cabeca','Cabeça',70,130],['olhos','Olhos',70,140],
+    ['cabeloVolume','Volume do pixie',70,140],['matizCabelo','Matiz do cabelo',-60,60],
+    ['cabeloFluidez','Fluidez do pixie',0,100],['cabeloBrilho','Brilho das pontas',0,100]]],
+  ['Asas e coração', [['asaTam','Tamanho das asas',60,150],['asaAbertura','Abertura das asas',-30,70],
+    ['neonForca','Força neon',0,100],['equilibrio','Equilíbrio ciano–rosa',-100,100],
+    ['coracaoTam','Coração de vitral',60,160],['coracaoPulso','Pulso do coração',0,100],
+    ['lampadaBrilho','Brilho das lampadinhas',0,100],['telaBrilho','Brilho da tela Witchpedia',0,100]]],
+  ['Corpo e cena', [['escala','Escala',60,140],['inclinacao','Inclinação',-25,25],
+    ['luzCena','Luz da cena',40,140],['brilhoBloom','Bloom',0,100],
+    ['vagalumes','Vagalumes',0,100],['moldura','Moldura art nouveau',0,100]]]
+];
+const PRESETS = {
+  'Cânone Ginga': {},
+  'Calma no grimório': {inclinacao:-4, cabeloFluidez:55, coracaoPulso:30, vagalumes:60},
+  'Majestosa vitral': {asaAbertura:55, asaTam:120, neonForca:80, brilhoBloom:60, moldura:70},
+  'Sonolenta no balanço': {inclinacao:8, cabeloFluidez:20, luzCena:75, coracaoPulso:20},
+  'Careta pro Kura': {cabeca:112, olhos:125, matizCabelo:25, equilibrio:40}
+};
+let P = {...PADRAO};
+
+/* ---------- rig de camadas (recortes da arte oficial) ----------
+   uvRect = [u0,v0,u1,v1] na arte; pivot normalizado; z = profundidade.
+   O fundo branco da arte é removido no shader (chroma-key suave),
+   então nenhum traço do Poládiô é substituído por primitiva. */
+const ARTE = 'referencias/ginga-balanco-grimorio-witchpedia.jpg';
+const CAMADAS = [
+  {id:'vines_back',   uv:[0.02,0.55,0.20,1.00], z:-0.55, seg:[4,12],  par:0.35, vento:0.010},
+  {id:'wing_up_L',    uv:[0.08,0.38,0.42,0.62], z:-0.24, seg:[8,4],   par:0.55, asa:-1},
+  {id:'wing_up_R',    uv:[0.58,0.38,0.92,0.62], z:-0.24, seg:[8,4],   par:0.55, asa: 1},
+  {id:'hair_back',    uv:[0.30,0.52,0.70,0.92], z:-0.10, seg:[10,8],  par:0.75, cabelo:1},
+  {id:'book_witchpedia',uv:[0.10,0.02,0.90,0.42],z: 0.00, seg:[4,4],   par:0.90, tela:1},
+  {id:'body_exo',     uv:[0.34,0.10,0.66,0.58], z: 0.03, seg:[6,8],   par:1.00},
+  {id:'heart_vitral', uv:[0.44,0.38,0.56,0.52], z: 0.06, seg:[2,2],   par:1.05, coracao:1},
+  {id:'head_base',    uv:[0.32,0.55,0.68,0.90], z: 0.14, seg:[8,8],   par:1.12, cabeca:1},
+  {id:'eyes',         uv:[0.38,0.62,0.62,0.76], z: 0.17, seg:[4,4],   par:1.20, olhos:1},
+  {id:'hair_front',   uv:[0.28,0.66,0.72,0.98], z: 0.21, seg:[12,8],  par:1.28, cabelo:1},
+  {id:'antenna_L',    uv:[0.34,0.80,0.48,1.00], z: 0.24, seg:[4,10],  par:1.34, lampada:-1},
+  {id:'antenna_R',    uv:[0.52,0.80,0.66,1.00], z: 0.24, seg:[4,10],  par:1.34, lampada: 1},
+  {id:'vines_front',  uv:[0.80,0.55,0.98,1.00], z: 0.34, seg:[4,12],  par:1.45, vento:0.014}
+];
+
+const VERT = `
+uniform float uTime, uBendAmp, uWindAmp;
+uniform vec2 uPivotMask;
+varying vec2 vUv;
+void main(){
+  vUv = uv;
+  vec3 pos = position;
+  float w = length(uv - uPivotMask);
+  pos.x += sin(uTime*2.2 + uv.y*5.0) * uWindAmp * w * w;
+  pos.z += sin(uTime*2.6 + uv.x*3.5) * uBendAmp * w * w;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
+}`;
+const FRAG = `
+uniform sampler2D uMap;
+uniform float uHueShift, uCyanPink, uEmissiveGain, uLightScene, uKey;
+varying vec2 vUv;
+vec3 shiftHue(vec3 c, float a){
+  const vec3 k = vec3(0.57735); float ca = cos(a);
+  return c*ca + cross(k,c)*sin(a) + k*dot(k,c)*(1.0-ca);
+}
+void main(){
+  vec4 tex = texture2D(uMap, vUv);
+  float mx = max(tex.r, max(tex.g, tex.b));
+  float mn = min(tex.r, min(tex.g, tex.b));
+  float sat = mx - mn;
+  // remove o fundo branco da arte sem comer o traço
+  float alpha = tex.a * (1.0 - smoothstep(0.86, 0.985, mn) * (1.0 - smoothstep(0.02, 0.16, sat)) * uKey);
+  if (alpha < 0.01) discard;
+  vec3 col = tex.rgb;
+  float recolorW = smoothstep(0.08, 0.35, sat);
+  if (abs(uHueShift) > 0.001) col = mix(col, max(vec3(0.0), shiftHue(col, uHueShift)), recolorW);
+  if (abs(uCyanPink) > 0.001){
+    vec3 tint = uCyanPink < 0.0 ? vec3(0.20,0.90,1.0) : vec3(1.0,0.45,0.72);
+    col = mix(col, col * mix(vec3(1.0), tint*1.25, abs(uCyanPink)), recolorW*0.65);
+  }
+  col *= uLightScene;
+  // emissão HDR só onde a arte já é saturada e clara (neon, coração, lampadinhas)
+  float emissivo = smoothstep(0.35, 0.85, sat) * smoothstep(0.45, 0.95, mx);
+  gl_FragColor = vec4(col + col * emissivo * uEmissiveGain, alpha);
+}`;
+
+/* ---------- cena ---------- */
+const cenaEl = document.getElementById('cena');
+const estadoEl = document.getElementById('estado');
+let renderer, composer, bloom, cena, camera, rig, camadas = [], vagalumes, moldura;
+let yaw = 0, pitch = 0, zoom = 1, yawAlvo = 0, pitchAlvo = 0, zoomAlvo = 1;
+let rodando = true, exportando = false, cenaSuja = true, inicio = performance.now();
+
+function criarMaterial(tex, camada){
+  return new THREE.ShaderMaterial({
+    vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false,
+    uniforms: {
+      uMap:{value:tex}, uTime:{value:0}, uBendAmp:{value:0}, uWindAmp:{value:0},
+      uPivotMask:{value:new THREE.Vector2(0.5, camada.asa ? 0.15 : 1.0)},
+      uHueShift:{value:0}, uCyanPink:{value:0}, uEmissiveGain:{value:0.4},
+      uLightScene:{value:1}, uKey:{value:1}
+    }
+  });
+}
+
+function criarRig(tex){
+  rig = new THREE.Group(); cena.add(rig);
+  const LARG = 3.4, ALT = 3.4;
+  for (const c of CAMADAS){
+    const [u0,v0,u1,v1] = c.uv;
+    const t = tex.clone(); t.needsUpdate = true;
+    t.repeat.set(u1-u0, v1-v0); t.offset.set(u0, v0);
+    t.colorSpace = THREE.SRGBColorSpace;
+    const geo = new THREE.PlaneGeometry(LARG*(u1-u0), ALT*(v1-v0), c.seg[0], c.seg[1]);
+    const mesh = new THREE.Mesh(geo, criarMaterial(t, c));
+    mesh.position.set(LARG*((u0+u1)/2 - 0.5), ALT*((v0+v1)/2 - 0.5), c.z);
+    mesh.renderOrder = Math.round((c.z + 1) * 10);
+    mesh.userData = {...c, baseX: mesh.position.x, baseY: mesh.position.y};
+    rig.add(mesh); camadas.push(mesh);
+  }
+  // moldura art nouveau: anéis finos atrás, opacidade por slider
+  moldura = new THREE.Group();
+  for (const [r, cor] of [[1.85,0x39d5f0],[2.05,0xff7eb0]]){
+    const anel = new THREE.Mesh(
+      new THREE.TorusGeometry(r, 0.012, 8, 128),
+      new THREE.MeshBasicMaterial({color:cor, transparent:true, opacity:0.35}));
+    anel.position.z = -0.9; moldura.add(anel);
+  }
+  cena.add(moldura);
+  // vagalumes
+  const n = 140, pos = new Float32Array(n*3);
+  for (let i=0;i<n;i++){ pos[i*3]=(Math.random()-0.5)*5; pos[i*3+1]=(Math.random()-0.5)*4.4; pos[i*3+2]=-0.6+Math.random()*1.2; }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos,3));
+  vagalumes = new THREE.Points(g, new THREE.PointsMaterial({color:0x9ff3ff,size:0.035,transparent:true,opacity:0.7,depthWrite:false}));
+  cena.add(vagalumes);
+}
+
+function aplicarParametros(){
+  if (!rig) return;
+  const t = (performance.now()-inicio)/1000;
+  rig.scale.setScalar(P.escala/100);
+  rig.rotation.z = THREE.MathUtils.degToRad(P.inclinacao);
+  const pulso = 1 + Math.sin(t*2.4) * 0.06 * (P.coracaoPulso/100);
+  for (const m of camadas){
+    const u = m.userData, uni = m.material.uniforms;
+    uni.uTime.value = P.movimento ? t : 0;
+    uni.uLightScene.value = P.luzCena/100;
+    uni.uHueShift.value = u.cabelo ? THREE.MathUtils.degToRad(P.matizCabelo) : 0;
+    uni.uCyanPink.value = u.asa ? P.equilibrio/100 : 0;
+    uni.uWindAmp.value = (u.cabelo ? P.cabeloFluidez/100*0.05 : (u.vento||0)) * P.movimento;
+    uni.uBendAmp.value = (u.asa ? 0.05 : 0.01) * P.movimento;
+    uni.uEmissiveGain.value =
+      u.coracao ? (0.5 + P.coracaoPulso/100) * pulso :
+      u.lampada ? P.lampadaBrilho/100 * 1.4 :
+      u.tela    ? P.telaBrilho/100 :
+      u.asa     ? P.neonForca/100 * 1.2 :
+      u.cabelo  ? P.cabeloBrilho/100 * 0.6 : 0.25;
+    // paralaxe Live2D: cada camada desliza conforme a profundidade
+    m.position.x = u.baseX + yaw * 0.55 * (u.par - 1);
+    m.position.y = u.baseY + pitch * 0.4 * (u.par - 1);
+    m.scale.set(1,1,1);
+    if (u.cabeca || u.olhos || u.cabelo) m.scale.setScalar(P.cabeca/100 * (u.cabelo ? P.cabeloVolume/100 : 1));
+    if (u.olhos) m.scale.multiplyScalar(P.olhos/100);
+    if (u.asa){ m.scale.setScalar(P.asaTam/100); m.rotation.z = u.asa * THREE.MathUtils.degToRad(P.asaAbertura) * 0.5; }
+    if (u.coracao) m.scale.setScalar(P.coracaoTam/100 * pulso);
+  }
+  if (bloom) bloom.strength = P.brilhoBloom/100 * 0.9;
+  if (vagalumes){ vagalumes.material.opacity = P.vagalumes/100 * 0.85; vagalumes.rotation.y = P.movimento ? t*0.03 : 0; }
+  if (moldura) moldura.children.forEach(a => a.material.opacity = P.moldura/100 * 0.5);
+  cenaSuja = true;
+}
+
+function posicionarCamera(){
+  const dist = 7.5 / zoom;
+  camera.position.set(Math.sin(yaw)*dist, Math.sin(pitch)*dist, Math.cos(yaw)*Math.cos(pitch)*dist);
+  camera.lookAt(0, 0, 0);
+}
+
+function quadro(){
+  if (!rodando) return;
+  requestAnimationFrame(quadro);
+  if (exportando) return;
+  const parado = Math.abs(yaw-yawAlvo)+Math.abs(pitch-pitchAlvo)+Math.abs(zoom-zoomAlvo) < 0.0005;
+  yaw += (yawAlvo-yaw)*0.12; pitch += (pitchAlvo-pitch)*0.12; zoom += (zoomAlvo-zoom)*0.12;
+  if (!P.movimento && parado && !cenaSuja) return;
+  posicionarCamera(); aplicarParametros();
+  composer.render(); cenaSuja = false;
+}
+
+function iniciar(){
+  try {
+    renderer = new THREE.WebGLRenderer({antialias:true, alpha:true});
+  } catch(e){
+    estadoEl.textContent = 'WebGL indisponível neste aparelho; a referência 2D segue ao lado.';
+    return;
+  }
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.NoToneMapping; // cor fiel à arte no cânone
+  cenaEl.appendChild(renderer.domElement);
+  cena = new THREE.Scene();
+  camera = new THREE.PerspectiveCamera(28, 1, 0.1, 40);
+  composer = new EffectComposer(renderer);
+  composer.addPass(new RenderPass(cena, camera));
+  bloom = new UnrealBloomPass(new THREE.Vector2(512,512), 0.32, 0.6, 0.85);
+  composer.addPass(bloom);
+  new THREE.TextureLoader().load(ARTE, tex => {
+    tex.colorSpace = THREE.SRGBColorSpace;
+    criarRig(tex); redimensionar(); aplicarParametros();
+    estadoEl.textContent = '✓ Camadas da arte oficial carregadas.';
+  }, undefined, () => { estadoEl.textContent = 'Não consegui carregar a arte oficial das referências.'; });
+  redimensionar(); quadro();
+}
+
+function redimensionar(){
+  if (!renderer) return;
+  const w = cenaEl.clientWidth || 360, h = cenaEl.clientHeight || 420;
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  renderer.setPixelRatio(dpr); renderer.setSize(w, h);
+  composer.setPixelRatio(dpr); composer.setSize(w, h);
+  camera.aspect = w/h; camera.updateProjectionMatrix(); cenaSuja = true;
+}
+addEventListener('resize', redimensionar);
+document.addEventListener('visibilitychange', () => {
+  rodando = !document.hidden;
+  if (rodando) quadro();
+});
+cenaEl.addEventListener('webglcontextlost', e => { e.preventDefault(); rodando = false; });
+cenaEl.addEventListener('webglcontextrestored', () => { rodando = true; redimensionar(); quadro(); });
+
+/* ---------- câmera em cone 2.5D (arrastar + pinça) ---------- */
+const ponteiros = new Map(); let pinca0 = 0, zoom0 = 1;
+const travar = () => {
+  yawAlvo = THREE.MathUtils.clamp(yawAlvo, -0.36, 0.36);
+  pitchAlvo = THREE.MathUtils.clamp(pitchAlvo, -0.22, 0.22);
+  zoomAlvo = THREE.MathUtils.clamp(zoomAlvo, 0.75, 1.85);
+};
+cenaEl.addEventListener('pointerdown', e => { ponteiros.set(e.pointerId, [e.clientX, e.clientY]); cenaEl.setPointerCapture(e.pointerId); });
+cenaEl.addEventListener('pointermove', e => {
+  if (!ponteiros.has(e.pointerId)) return;
+  const [x0,y0] = ponteiros.get(e.pointerId);
+  ponteiros.set(e.pointerId, [e.clientX, e.clientY]);
+  if (ponteiros.size === 1){
+    yawAlvo -= (e.clientX-x0) * 0.004; pitchAlvo += (e.clientY-y0) * 0.003; travar();
+  } else if (ponteiros.size === 2){
+    const [a,b] = [...ponteiros.values()];
+    const d = Math.hypot(a[0]-b[0], a[1]-b[1]);
+    if (!pinca0){ pinca0 = d; zoom0 = zoomAlvo; }
+    zoomAlvo = zoom0 * d / pinca0; travar();
+  }
+});
+const soltar = e => { ponteiros.delete(e.pointerId); if (ponteiros.size < 2) pinca0 = 0; };
+cenaEl.addEventListener('pointerup', soltar);
+cenaEl.addEventListener('pointercancel', soltar);
+
+/* ---------- interface (sem innerHTML) ---------- */
+const $ = id => document.getElementById(id);
+function marcarSolo(solo){
+  $('palco').classList.toggle('solo', solo);
+  $('btnSolo').setAttribute('aria-pressed', solo); $('btnSolo').textContent = (solo?'✓':'○') + ' Só 2.5D';
+  $('btnCom').setAttribute('aria-pressed', !solo); $('btnCom').textContent = (!solo?'✓':'○') + ' Com a 2D';
+  requestAnimationFrame(redimensionar);
+}
+$('btnSolo').onclick = () => marcarSolo(true);
+$('btnCom').onclick = () => marcarSolo(false);
+$('btnFrente').onclick = () => { yawAlvo = 0; pitchAlvo = 0; };
+$('btnTresQuartos').onclick = () => { yawAlvo = 0.32; pitchAlvo = 0.08; };
+$('btnZoomMais').onclick = () => { zoomAlvo *= 1.18; travar(); };
+$('btnZoomMenos').onclick = () => { zoomAlvo /= 1.18; travar(); };
+
+const saidas = {};
+for (const [grupo, itens] of GRUPOS){
+  const det = document.createElement('details'); det.open = true;
+  const sum = document.createElement('summary'); sum.textContent = grupo; det.appendChild(sum);
+  for (const [chave, rotulo, min, max] of itens){
+    const linha = document.createElement('label'); linha.className = 'linha';
+    const nome = document.createElement('span'); nome.textContent = rotulo;
+    const out = document.createElement('output'); out.textContent = P[chave];
+    const input = document.createElement('input');
+    input.type = 'range'; input.min = min; input.max = max; input.value = P[chave];
+    input.setAttribute('aria-label', rotulo);
+    input.oninput = () => { P[chave] = +input.value; out.textContent = input.value; cenaSuja = true; };
+    saidas[chave] = {input, out};
+    linha.append(nome, out, input); det.appendChild(linha);
+  }
+  $('controles').appendChild(det);
+}
+function sincronizar(){
+  for (const [k,v] of Object.entries(saidas)){ v.input.value = P[k]; v.out.textContent = P[k]; }
+  cenaSuja = true;
+}
+for (const [nome, valores] of Object.entries(PRESETS)){
+  const b = document.createElement('button'); b.textContent = '○ ' + nome;
+  b.onclick = () => {
+    P = {...PADRAO, ...valores}; sincronizar();
+    [...$('presets').children].forEach(x => x.textContent = '○ ' + x.textContent.slice(2));
+    b.textContent = '✓ ' + nome;
+    estadoEl.textContent = '✓ Preset aplicado: ' + nome + '.';
+  };
+  $('presets').appendChild(b);
+}
+$('btnReset').onclick = () => { P = {...PADRAO}; sincronizar(); estadoEl.textContent = '↺ Cânone restaurado.'; };
+$('btnJson').onclick = async () => {
+  try { await navigator.clipboard.writeText(JSON.stringify(P, null, 2)); estadoEl.textContent = '✓ Parâmetros copiados.'; }
+  catch(e){ estadoEl.textContent = 'Cópia falhou neste navegador.'; }
+};
+$('btnPng').onclick = () => {
+  if (exportando || !renderer) return;
+  exportando = true; $('btnPng').disabled = true; $('btnPng').setAttribute('aria-busy','true');
+  posicionarCamera(); aplicarParametros(); composer.render();
+  renderer.domElement.toBlob(blob => {
+    exportando = false; $('btnPng').disabled = false; $('btnPng').removeAttribute('aria-busy');
+    if (!blob){ estadoEl.textContent = 'PNG falhou; tente de novo.'; return; }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = 'ginga-25d.png'; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    estadoEl.textContent = '✓ PNG baixado.';
+  }, 'image/png');
+};
+
+iniciar();
+</script>
+</body>
+</html>
