@@ -185,7 +185,7 @@ var PARAMS=[
   ["matizCabelo","cabelo","Cor do cabelo",205,302,1,262,"°","Trava dela: só azul-violeta de energia, 205°–302°."],
   ["cabeloBrilho","cabelo","Brilho de energia",0,100,1,74,"%","Pontinhas acesas no pixie."],
   ["olhos","cabeca","Tamanho dos olhos",95,130,1,112,"%","Olhos facetados ocupando a órbita inteira."],
-  ["olhoDist","cabeca","Distância entre os olhos",60,140,1,100,"%",""],
+  ["olhoDist","cabeca","Distância entre os olhos",82,118,1,100,"%",""],
   ["sorriso","cabeca","Sorriso",-60,100,1,62,"","Negativo vira boquinha preocupada."],
   ["lingua","cabeca","Língua pra fora",0,100,1,0,"%","A careta clássica."],
   ["antenaComp","cabeca","Comprimento das antenas",90,120,1,104,"%",""],
@@ -279,7 +279,7 @@ var FRAG=[
 "void main(){vec4 t=texture2D(map,vUv);if(t.a<0.01)discard;vec3 c=t.rgb;float a=t.a;vec3 h=hsv(c);",
 " if(uTipo==1.0){float cab=step(0.5,h.x)*step(h.x,0.86)*smoothstep(0.18,0.4,h.y);", /* cabelo */
 "  if(cab>0.){vec3 n=h;n.x=fract(h.x+uHue*cab);c=mix(c,rgb(n),cab);c+=c*uShine*cab*smoothstep(0.45,0.95,h.z);",
-"   a*=1.0-step(hash(floor(vArt/3.0)).x,uThin*cab);c+=vec3(0.75,0.85,1.0)*step(0.965,hash(floor(vArt/4.0)).y)*0.35*cab;}}",
+"   a*=1.0-step(hash(floor(vArt/3.0)).x,uThin*cab);c+=vec3(0.75,0.85,1.0)*step(0.93,hash(floor(vArt/4.0)).y)*0.5*cab;}}",
 " if(uTipo==2.0){float az=step(0.52,h.x)*step(h.x,0.72)*smoothstep(0.25,0.5,h.y);c*=1.0+uTom*az;}", /* corpo */
 " if(uTipo==3.0){", /* asas */
 "  c*=1.0+uNeon;vec3 alvo=uTint<0.0?vec3(0.35,0.95,1.0):vec3(1.0,0.45,0.8);c=mix(c,alvo*dot(c,vec3(0.4,0.45,0.25))*1.15,abs(uTint)*0.75);",
@@ -472,7 +472,7 @@ function aplicar(){
     var s=1+(vol-1)*w*0.55;return [522+(x-522)*s,440+(y-440)*s];});
   var u=MESHES.cabeca.material.uniforms;
   u.uHue.value=(P.matizCabelo-CANON.matizCabelo)/360;
-  u.uShine.value=(P.cabeloBrilho-CANON.cabeloBrilho)/55;
+  u.uShine.value=clamp((P.cabeloBrilho-CANON.cabeloBrilho)/70,-0.5,0.8);
   u.uThin.value=Math.max(0,1-rel("cabeloFios"))*0.75;
   var olho=rel("olhos"),od=(P.olhoDist-CANON.olhoDist)*1.35/250;
   G.olhoE.scale.setScalar(olho);G.olhoD.scale.setScalar(olho);
