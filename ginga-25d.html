@@ -175,23 +175,23 @@ var GROUPS=[
 ];
 var PARAMS=[
   ["escala","corpo","Escala geral",72,112,1,100,"%","Tamanho do organismo inteiro no palco."],
-  ["cabeca","cabeca","Tamanho da cabeça",96,118,1,108,"%","Cabeçuda fadinha ↔ discreta."],
+  ["cabeca","cabeca","Tamanho da cabeça",88,132,1,108,"%","Cabeçuda fadinha ↔ discreta."],
   ["tronco","corpo","Comprimento do tronco",92,108,1,100,"%","Da cintura aos ombros."],
   ["inclinacao","corpo","Inclinação do corpo",-2,16,1,7,"","Negativo recua, positivo debruça sobre a página."],
   ["grimorioTam","cena","Tamanho do grimório",92,108,1,100,"%",""],
   ["grimorioAbertura","cena","Curvatura das páginas",15,100,1,70,"%","Quanto as páginas curvam nas bordas."],
-  ["cabeloVolume","cabelo","Volume do cabelo",92,115,1,102,"%","A nuvem de energia em volta da cabeça."],
-  ["cabeloFios","cabelo","Quantidade de mechas",105,150,1,105,"%","Densidade das mechas modeladas."],
+  ["cabeloVolume","cabelo","Volume do cabelo",84,128,1,102,"%","A nuvem de energia em volta da cabeça."],
+  ["cabeloFios","cabelo","Quantidade de mechas",60,190,1,105,"%","Densidade das mechas modeladas."],
   ["matizCabelo","cabelo","Cor do cabelo",205,302,1,262,"°","Trava dela: só azul-violeta de energia, 205°–302°."],
-  ["cabeloBrilho","cabelo","Brilho de energia",0,100,1,74,"%","Pontinhas acesas no pixie."],
-  ["olhos","cabeca","Tamanho dos olhos",95,130,1,112,"%","Olhos facetados ocupando a órbita inteira."],
-  ["olhoDist","cabeca","Distância entre os olhos",82,118,1,100,"%",""],
-  ["sorriso","cabeca","Sorriso",-60,100,1,62,"","Negativo vira boquinha preocupada."],
-  ["lingua","cabeca","Língua pra fora",0,100,1,0,"%","A careta clássica."],
-  ["antenaComp","cabeca","Comprimento das antenas",90,120,1,104,"%",""],
-  ["antenaCurva","cabeca","Curvatura das antenas",45,80,1,62,"","Quanto elas arqueiam pros lados."],
-  ["lampadaTam","cabeca","Tamanho das lampadinhas",40,195,1,108,"%","Ciano de um lado, rosa do outro."],
-  ["lampadaBrilho","cabeca","Brilho das lampadinhas",0,100,1,88,"%",""],
+  ["cabeloBrilho","cabelo","Brilho de energia",0,160,1,74,"%","Pontinhas acesas no pixie."],
+  ["olhos","cabeca","Tamanho dos olhos",78,148,1,112,"%","Olhos facetados ocupando a órbita inteira."],
+  ["olhoDist","cabeca","Distância entre os olhos",70,130,1,100,"%",""],
+  ["sorriso","cabeca","Sorriso",-100,140,1,62,"","Negativo vira boquinha preocupada."],
+  ["lingua","cabeca","Língua pra fora",0,140,1,0,"%","A careta clássica."],
+  ["antenaComp","cabeca","Comprimento das antenas",76,140,1,104,"%",""],
+  ["antenaCurva","cabeca","Curvatura das antenas",30,94,1,62,"","Quanto elas arqueiam pros lados."],
+  ["lampadaTam","cabeca","Tamanho das lampadinhas",25,260,1,108,"%","Ciano de um lado, rosa do outro."],
+  ["lampadaBrilho","cabeca","Brilho das lampadinhas",0,160,1,88,"%",""],
   ["caboEspessura","cabo","Espessura do cabo",90,125,1,104,"%","O cabo segmentado da espinha."],
   ["caboCurva","cabo","Curvatura do cabo",45,80,1,62,"","Quanto ele serpenteia até o rabinho."],
   ["caboSeg","cabo","Divisões do cabo",8,34,1,20,"","Anéis coloridos ao longo do cabo."],
@@ -278,7 +278,7 @@ var FRAG=[
 "vec2 hash(vec2 p){return fract(sin(vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3)))+uSeed)*43758.5453);}",
 "void main(){vec4 t=texture2D(map,vUv);if(t.a<0.01)discard;vec3 c=t.rgb;float a=t.a;vec3 h=hsv(c);",
 " if(uTipo==1.0){float cab=step(0.5,h.x)*step(h.x,0.86)*smoothstep(0.18,0.4,h.y);", /* cabelo */
-"  if(cab>0.){vec3 n=h;n.x=fract(h.x+uHue*cab);c=mix(c,rgb(n),cab);c+=c*uShine*cab*smoothstep(0.45,0.95,h.z);",
+"  if(cab>0.){vec3 n=h;n.x=fract(h.x+uHue*cab);n.y=clamp(n.y+abs(uHue)*1.4,0.0,1.0);n.z=clamp(n.z+abs(uHue)*0.35,0.0,1.0);c=mix(c,rgb(n),cab);c+=c*uShine*cab*smoothstep(0.45,0.95,h.z);",
 "   a*=1.0-step(hash(floor(vArt/3.0)).x,uThin*cab);c+=vec3(0.75,0.85,1.0)*step(0.93,hash(floor(vArt/4.0)).y)*0.5*cab;}}",
 " if(uTipo==2.0){float az=step(0.52,h.x)*step(h.x,0.72)*smoothstep(0.25,0.5,h.y);c*=1.0+uTom*az;}", /* corpo */
 " if(uTipo==3.0){", /* asas */
@@ -337,9 +337,9 @@ function formaCauda(x,y){
 }
 function formaAntena(cor){ /* cor: dados da antena */
   return function(x,y){
-    var q=inchar(x,y,cor.lx,cor.ly,34,P.lampadaTam/CANON.lampadaTam);
+    var q=inchar(x,y,cor.lx,cor.ly,34,1+(P.lampadaTam/CANON.lampadaTam-1)*1.2);
     var t=clamp((cor.ry-y)/(cor.ry-cor.ly),0,1.2);
-    return [q[0]+cor.lado*(P.antenaCurva-CANON.antenaCurva)*0.9*Math.sin(t*Math.PI*0.75),q[1]];
+    return [q[0]+cor.lado*(P.antenaCurva-CANON.antenaCurva)*1.3*Math.sin(t*Math.PI*0.75),q[1]];
   };
 }
 var ANT={antE:{lx:343,ly:92,ry:300,lado:-1,cor:"#6ff3ff"},antD:{lx:621,ly:68,ry:290,lado:1,cor:"#ff7fc4"}};
@@ -352,17 +352,17 @@ function local(g,x,y,s){s.position.set(wx(x)-wx(g.userData.px),wy(y)-wy(g.userDa
 var LUZ={antE:brilho(G.antE,"#6ff3ff"),antD:brilho(G.antD,"#ff7fc4"),coracao:brilho(G.corpo,"#ff4d8d"),asaE:brilho(G.asaE,"#5fd8ff"),asaD:brilho(G.asaD,"#c58bff")};
 
 /* peças desenhadas por código */
-var bocaTex=document.createElement("canvas");bocaTex.width=192;bocaTex.height=160;
+var bocaTex=document.createElement("canvas");bocaTex.width=288;bocaTex.height=256;
 var bocaMapa=new THREE.CanvasTexture(bocaTex);if(THREE.SRGBColorSpace)bocaMapa.colorSpace=THREE.SRGBColorSpace;
-var bocaNova=new THREE.Mesh(new THREE.PlaneGeometry(96/250,80/250),new THREE.MeshBasicMaterial({map:bocaMapa,transparent:true,depthTest:false,depthWrite:false}));
-bocaNova.renderOrder=ORDEM.boca;bocaNova.position.y=-10/250;G.boca.add(bocaNova);
+var bocaNova=new THREE.Mesh(new THREE.PlaneGeometry(144/250,128/250),new THREE.MeshBasicMaterial({map:bocaMapa,transparent:true,depthTest:false,depthWrite:false}));
+bocaNova.renderOrder=ORDEM.boca;bocaNova.position.y=-34/250;G.boca.add(bocaNova);
 function desenharBoca(){
-  var x=bocaTex.getContext("2d"),s=P.sorriso,l=P.lingua/100;x.clearRect(0,0,192,160);
+  var x=bocaTex.getContext("2d"),s=62+(P.sorriso-62)*1.6,l=P.lingua/100;x.clearRect(0,0,288,256);
   var k=s/62*26,larg=42+Math.abs(s)*0.28;
-  if(l>0){x.fillStyle="#e8617f";x.strokeStyle="#7a3040";x.lineWidth=4;x.beginPath();x.moveTo(96-larg*0.42,64+k*0.6);
-    x.bezierCurveTo(96-larg*0.5,64+k+l*88,96+larg*0.5,64+k+l*88,96+larg*0.42,64+k*0.6);x.closePath();x.fill();x.stroke();
-    x.strokeStyle="rgba(122,48,64,0.6)";x.lineWidth=3;x.beginPath();x.moveTo(96,70+k);x.lineTo(96,64+k+l*72);x.stroke();}
-  x.strokeStyle="#6b3226";x.lineWidth=9;x.lineCap="round";x.beginPath();x.moveTo(96-larg,64-k*0.5);x.quadraticCurveTo(96,64+k*1.6,96+larg,64-k*0.5);x.stroke();
+  if(l>0){x.fillStyle="#e8617f";x.strokeStyle="#7a3040";x.lineWidth=4;x.beginPath();x.moveTo(144-larg*0.42,64+k*0.6);
+    x.bezierCurveTo(144-larg*0.5,64+k+l*88,144+larg*0.5,64+k+l*88,144+larg*0.42,64+k*0.6);x.closePath();x.fill();x.stroke();
+    x.strokeStyle="rgba(122,48,64,0.6)";x.lineWidth=3;x.beginPath();x.moveTo(144,70+k);x.lineTo(144,64+k+l*72);x.stroke();}
+  x.strokeStyle="#6b3226";x.lineWidth=9;x.lineCap="round";x.beginPath();x.moveTo(144-larg,64-k*0.5);x.quadraticCurveTo(144,64+k*1.6,144+larg,64-k*0.5);x.stroke();
   bocaMapa.needsUpdate=true;
 }
 function linhaDe(pai,pts,cor,op,ordem){var s=new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:cor,transparent:true,opacity:op,depthTest:false,depthWrite:false,blending:THREE.AdditiveBlending}));s.renderOrder=ordem;pai.add(s);return s;}
@@ -431,10 +431,10 @@ function decorar(){
     if(!D.folhas.children.length)folha.dispose();
   }
   if(mudou("fios",[P.cabeloFios,P.cabeloVolume,P.matizCabelo,P.cabeloBrilho,s].join())){
-    var r2=mulberry(s*97+1),n=Math.max(0,Math.round((P.cabeloFios-CANON.cabeloFios)*3.2)),pts=[],v=P.cabeloVolume/CANON.cabeloVolume;
+    var r2=mulberry(s*97+1),n=Math.max(0,Math.round((P.cabeloFios-CANON.cabeloFios)*5)),pts=[],v=P.cabeloVolume/CANON.cabeloVolume;
     for(var j=0;j<n;j++){
       var a=-0.25+r2()*(Math.PI+0.5),rx=(118+r2()*42)*(1+(v-1)*0.55),ry=(100+r2()*38)*(1+(v-1)*0.55);
-      var x0=522+Math.cos(a)*rx,y0=420-Math.sin(a)*ry,len=10+r2()*18;
+      var x0=522+Math.cos(a)*rx,y0=420-Math.sin(a)*ry,len=6+r2()*38;
       pts.push(V(G.cabeca,x0,y0),V(G.cabeca,x0+Math.cos(a+0.35)*len,y0-Math.sin(a+0.35)*len));
     }
     if(n)linhaDe(D.fios,pts,hslColor(P.matizCabelo,85,65),0.35+P.cabeloBrilho/160,ORDEM.fios);
@@ -462,24 +462,24 @@ function aplicar(){
   var tr=rel("tronco"),sobe=(tr-1)*150/250;
   cima.rotation.z=-(P.inclinacao-CANON.inclinacao)*0.0042;
   G.corpo.scale.y=tr;
-  G.cabeca.position.y=G.cabeca.userData.y+sobe;G.cabeca.scale.setScalar(rel("cabeca"));
+  G.cabeca.position.y=G.cabeca.userData.y+sobe;G.cabeca.scale.setScalar(1+(rel("cabeca")-1)*1.35);
   var ct=rel("coracaoTam");
   deformar("corpo",function(x,y){return inchar(x,y,520,622,34,ct);});
   var vol=rel("cabeloVolume");
   deformar("cabeca",function(x,y){ /* só o cabelo cresce, o rosto fica */
     var d=Math.hypot((x-522)/118,(y-478)/92),w=suave(0.95,1.6,d),cabo=1-suave(35,80,Math.abs(x-512))*1;
     if(y<360)w*=1-cabo;
-    var s=1+(vol-1)*w*0.55;return [522+(x-522)*s,440+(y-440)*s];});
+    var s=1+(vol-1)*w*0.95;return [522+(x-522)*s,440+(y-440)*s];});
   var u=MESHES.cabeca.material.uniforms;
   u.uHue.value=(P.matizCabelo-CANON.matizCabelo)/360;
-  u.uShine.value=clamp((P.cabeloBrilho-CANON.cabeloBrilho)/70,-0.5,0.8);
-  u.uThin.value=Math.max(0,1-rel("cabeloFios"))*0.75;
-  var olho=rel("olhos"),od=(P.olhoDist-CANON.olhoDist)*1.35/250;
+  u.uShine.value=clamp((P.cabeloBrilho-CANON.cabeloBrilho)/45,-0.65,1.9);
+  u.uThin.value=Math.min(0.68,Math.max(0,1-rel("cabeloFios"))*1.6);
+  var olho=1+(rel("olhos")-1)*1.3,od=(P.olhoDist-CANON.olhoDist)*1.5/250;
   G.olhoE.scale.setScalar(olho);G.olhoD.scale.setScalar(olho);
   G.olhoE.position.x=G.olhoE.userData.x-od;G.olhoD.position.x=G.olhoD.userData.x+od;
   var original=P.sorriso===CANON.sorriso&&P.lingua===CANON.lingua;
   MESHES.boca.visible=original;bocaNova.visible=!original;if(!original)desenharBoca();
-  G.antE.scale.setScalar(rel("antenaComp"));G.antD.scale.setScalar(rel("antenaComp"));
+  var ac=1+(rel("antenaComp")-1)*1.25;G.antE.scale.setScalar(ac);G.antD.scale.setScalar(ac);
   ["antE","antD"].forEach(function(n){
     var f=formaAntena(ANT[n]);deformar(n,f);var q=f(ANT[n].lx,ANT[n].ly);local(G[n],q[0],q[1],LUZ[n]);
   });
@@ -496,7 +496,7 @@ function aplicar(){
   var tom=(P.corpoTom-CANON.corpoTom)/32;MESHES.corpo.material.uniforms.uTom.value=tom;
   var luz=0.45+0.55*rel("luzCena"),bl=P.brilhoBloom/CANON.brilhoBloom;
   for(var n in MESHES){MESHES[n].material.uniforms.uLight.value=luz;MESHES[n].material.uniforms.uSeed.value=P.semente;}
-  var lb=P.lampadaBrilho/100,lt=rel("lampadaTam");
+  var lb=P.lampadaBrilho/100,lt=1+(rel("lampadaTam")-1)*1.2;
   ["antE","antD"].forEach(function(n){LUZ[n].scale.setScalar(0.55*lt*(0.5+0.5*bl)*(0.45+lb));LUZ[n].material.opacity=Math.min(1,lb*0.95)*Math.min(1.6,0.4+0.6*bl);});
   LUZ.coracao.scale.setScalar(0.36*ct);LUZ.coracao.material.opacity=0.3*bl;
   ["asaE","asaD"].forEach(function(n){LUZ[n].scale.setScalar(1.15*at);LUZ[n].material.opacity=clamp(P.neonForca/100*0.045*bl,0,0.18);});
