@@ -174,7 +174,7 @@ var GROUPS=[
   {id:"cena",title:"Cena"}
 ];
 var PARAMS=[
-  ["escala","corpo","Escala geral",20,240,1,100,"%","Tamanho do organismo inteiro no palco."],
+  ["escala","corpo","Escala geral",25,240,1,100,"%","Tamanho do organismo inteiro no palco."],
   ["cabeca","cabeca","Tamanho da cabeça",30,280,1,108,"%","Cabeçuda fadinha ↔ discreta."],
   ["tronco","corpo","Comprimento do tronco",35,240,1,100,"%","Da cintura aos ombros."],
   ["inclinacao","corpo","Inclinação do corpo",-70,90,1,7,"","Negativo recua, positivo debruça sobre a página."],
@@ -405,7 +405,7 @@ function aneis(grupoD,g,linha,forma,n,raio){
 function decorar(){
   var s=P.semente;
   if(mudou("halo",P.halo+"")){
-    D.halo.scale.setScalar(0.55+P.halo*0.0045);[1.25,1.55,1.85].forEach(function(r,i){var m=new THREE.Mesh(new THREE.TorusGeometry(r,0.03,6,90,Math.PI*1.35),new THREE.MeshBasicMaterial({color:i===1?"#c9a25a":"#7fd8ff",transparent:true,opacity:Math.min(1,P.halo/100*0.95),depthTest:false,depthWrite:false}));
+    D.halo.scale.setScalar(P.halo<=200?0.55+P.halo*0.0045:1.45+0.35*Math.tanh((P.halo-200)/150));[1.25,1.55,1.85].forEach(function(r,i){var m=new THREE.Mesh(new THREE.TorusGeometry(r,0.03,6,90,Math.PI*1.35),new THREE.MeshBasicMaterial({color:i===1?"#c9a25a":"#7fd8ff",transparent:true,opacity:Math.min(1,P.halo/100*0.95),depthTest:false,depthWrite:false}));
       m.rotation.z=-Math.PI*0.175;m.renderOrder=ORDEM.halo;D.halo.add(m);});
   }
   if(mudou("pernas",P.tarsosComp+"")){
