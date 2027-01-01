@@ -174,12 +174,12 @@ var GROUPS=[
   {id:"cena",title:"Cena"}
 ];
 var PARAMS=[
-  ["escala","corpo","Escala geral",58,120,1,100,"%","Tamanho do organismo inteiro no palco."],
+  ["escala","corpo","Escala geral",20,240,1,100,"%","Tamanho do organismo inteiro no palco."],
   ["cabeca","cabeca","Tamanho da cabeça",30,280,1,108,"%","Cabeçuda fadinha ↔ discreta."],
-  ["tronco","corpo","Comprimento do tronco",82,118,1,100,"%","Da cintura aos ombros."],
-  ["inclinacao","corpo","Inclinação do corpo",-14,30,1,7,"","Negativo recua, positivo debruça sobre a página."],
-  ["grimorioTam","cena","Tamanho do grimório",82,116,1,100,"%",""],
-  ["grimorioAbertura","cena","Curvatura das páginas",0,160,1,70,"%","Quanto as páginas curvam nas bordas."],
+  ["tronco","corpo","Comprimento do tronco",35,240,1,100,"%","Da cintura aos ombros."],
+  ["inclinacao","corpo","Inclinação do corpo",-70,90,1,7,"","Negativo recua, positivo debruça sobre a página."],
+  ["grimorioTam","cena","Tamanho do grimório",25,260,1,100,"%",""],
+  ["grimorioAbertura","cena","Curvatura das páginas",-150,350,1,70,"%","Quanto as páginas curvam nas bordas."],
   ["cabeloVolume","cabelo","Volume do cabelo",30,260,1,102,"%","A nuvem de energia em volta da cabeça."],
   ["cabeloFios","cabelo","Quantidade de mechas",0,500,1,105,"%","Densidade das mechas modeladas."],
   ["matizCabelo","cabelo","Cor do cabelo",198,310,1,262,"°","Trava dela: só azul-violeta de energia, 198°–310°."],
@@ -201,17 +201,17 @@ var PARAMS=[
   ["vitralCelulas","asas","Células do vitral",1,40,1,5,"","Peças grandes e poucas, como manda o cânone."],
   ["neonForca","asas","Força do neon",0,300,1,66,"%","Brilho do vitral e dos contornos."],
   ["equilibrio","asas","Cor das asas: ciano ou rosa",-300,300,1,0,"","Negativo puxa pro ciano, positivo pro rosa."],
-  ["coracaoTam","corpo","Tamanho do coração",30,240,1,104,"%","Coração de vitral no peito."],
-  ["coracaoPulso","corpo","Pulso do coração",0,160,1,58,"%","Ritmo da batida quando o movimento está ligado."],
-  ["tarsosComp","corpo","Comprimento das patas",0,260,1,0,"%","Patas desenhadas: 0 esconde (a pose original não mostra)."],
-  ["biolum","corpo","Pontos de luz no vestido",0,180,1,0,"%","Pontinhos de luz no vestido."],
-  ["corpoTom","corpo","Tom do azul",0,100,1,46,"%","Vestido e pele na paleta dela."],
-  ["luzCena","cena","Luz da cena",45,160,1,104,"%","Intensidade da luz principal — o que modela o volume."],
-  ["brilhoBloom","cena","Brilho em volta das luzes",0,220,1,52,"%","Só o resplendor dos neons e lampadinhas."],
-  ["halo","cena","Arcos atrás dela",0,200,1,0,"%","Os arcos concêntricos atrás dela."],
-  ["cipoFolhas","cena","Folhas nos cipós",0,280,1,0,"%","Folhas extras nas cordas."],
-  ["vagalumes","cena","Vagalumes",0,140,1,0,"","Pontinhos de luz no ar."],
-  ["semente","cena","Variação (semente)",1,999,1,7,"","Muda mechas, vitral e página sem mexer nas proporções."]
+  ["coracaoTam","corpo","Tamanho do coração",25,500,1,104,"%","Coração de vitral no peito."],
+  ["coracaoPulso","corpo","Pulso do coração",0,400,1,58,"%","Ritmo da batida quando o movimento está ligado."],
+  ["tarsosComp","corpo","Comprimento das patas",0,500,1,0,"%","Patas desenhadas: 0 esconde (a pose original não mostra)."],
+  ["biolum","corpo","Pontos de luz no vestido",0,500,1,0,"%","Pontinhos de luz no vestido."],
+  ["corpoTom","corpo","Tom do azul",-100,300,1,46,"%","Vestido e pele na paleta dela."],
+  ["luzCena","cena","Luz da cena",0,320,1,104,"%","Intensidade da luz principal — o que modela o volume."],
+  ["brilhoBloom","cena","Brilho em volta das luzes",0,500,1,52,"%","Só o resplendor dos neons e lampadinhas."],
+  ["halo","cena","Arcos atrás dela",0,500,1,0,"%","Os arcos concêntricos atrás dela."],
+  ["cipoFolhas","cena","Folhas nos cipós",0,700,1,0,"%","Folhas extras nas cordas."],
+  ["vagalumes","cena","Vagalumes",0,500,1,0,"","Pontinhos de luz no ar."],
+  ["semente","cena","Variação (semente)",1,9999,1,7,"","Muda mechas, vitral e página sem mexer nas proporções."]
 ];
 var CANON={}; PARAMS.forEach(function(p){CANON[p[0]]=p[6];});
 var P=Object.assign({},CANON);
@@ -493,7 +493,7 @@ function aplicar(){
     local(g,w[2],w[3],LUZ[w[0]]);
   });
   local(G.corpo,520,622,LUZ.coracao);
-  var tom=P.corpoTom>=CANON.corpoTom?(P.corpoTom-CANON.corpoTom)/22:(P.corpoTom-CANON.corpoTom)/55;MESHES.corpo.material.uniforms.uTom.value=tom;
+  var tom=clamp(P.corpoTom>=CANON.corpoTom?(P.corpoTom-CANON.corpoTom)/22:(P.corpoTom-CANON.corpoTom)/55,-0.9,3.2);MESHES.corpo.material.uniforms.uTom.value=tom;
   var luz=Math.max(0.12,1+(rel("luzCena")-1)*0.95),bl=P.brilhoBloom/CANON.brilhoBloom;
   for(var n in MESHES){MESHES[n].material.uniforms.uLight.value=luz;MESHES[n].material.uniforms.uSeed.value=P.semente;}
   var lb=P.lampadaBrilho/100,lt=1+(rel("lampadaTam")-1)*1.2;
