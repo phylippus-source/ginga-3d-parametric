@@ -174,12 +174,12 @@ var GROUPS=[
   {id:"cena",title:"Cena"}
 ];
 var PARAMS=[
-  ["escala","corpo","Escala geral",72,112,1,100,"%","Tamanho do organismo inteiro no palco."],
+  ["escala","corpo","Escala geral",58,128,1,100,"%","Tamanho do organismo inteiro no palco."],
   ["cabeca","cabeca","Tamanho da cabeça",88,132,1,108,"%","Cabeçuda fadinha ↔ discreta."],
-  ["tronco","corpo","Comprimento do tronco",92,108,1,100,"%","Da cintura aos ombros."],
-  ["inclinacao","corpo","Inclinação do corpo",-2,16,1,7,"","Negativo recua, positivo debruça sobre a página."],
-  ["grimorioTam","cena","Tamanho do grimório",92,108,1,100,"%",""],
-  ["grimorioAbertura","cena","Curvatura das páginas",15,100,1,70,"%","Quanto as páginas curvam nas bordas."],
+  ["tronco","corpo","Comprimento do tronco",82,118,1,100,"%","Da cintura aos ombros."],
+  ["inclinacao","corpo","Inclinação do corpo",-14,30,1,7,"","Negativo recua, positivo debruça sobre a página."],
+  ["grimorioTam","cena","Tamanho do grimório",82,120,1,100,"%",""],
+  ["grimorioAbertura","cena","Curvatura das páginas",0,160,1,70,"%","Quanto as páginas curvam nas bordas."],
   ["cabeloVolume","cabelo","Volume do cabelo",84,128,1,102,"%","A nuvem de energia em volta da cabeça."],
   ["cabeloFios","cabelo","Quantidade de mechas",60,190,1,105,"%","Densidade das mechas modeladas."],
   ["matizCabelo","cabelo","Cor do cabelo",205,302,1,262,"°","Trava dela: só azul-violeta de energia, 205°–302°."],
@@ -201,27 +201,27 @@ var PARAMS=[
   ["vitralCelulas","asas","Células do vitral",2,12,1,5,"","Peças grandes e poucas, como manda o cânone."],
   ["neonForca","asas","Força do neon",25,110,1,66,"%","Brilho do vitral e dos contornos."],
   ["equilibrio","asas","Cor das asas: ciano ou rosa",-100,100,1,0,"","Negativo puxa pro ciano, positivo pro rosa."],
-  ["coracaoTam","corpo","Tamanho do coração",45,180,1,104,"%","Coração de vitral no peito."],
-  ["coracaoPulso","corpo","Pulso do coração",0,100,1,58,"%","Ritmo da batida quando o movimento está ligado."],
-  ["tarsosComp","corpo","Comprimento das patas",0,180,1,0,"%","Patas desenhadas: 0 esconde (a pose original não mostra)."],
-  ["biolum","corpo","Pontos de luz no vestido",0,100,1,0,"%","Pontinhos de luz no vestido."],
+  ["coracaoTam","corpo","Tamanho do coração",30,240,1,104,"%","Coração de vitral no peito."],
+  ["coracaoPulso","corpo","Pulso do coração",0,160,1,58,"%","Ritmo da batida quando o movimento está ligado."],
+  ["tarsosComp","corpo","Comprimento das patas",0,260,1,0,"%","Patas desenhadas: 0 esconde (a pose original não mostra)."],
+  ["biolum","corpo","Pontos de luz no vestido",0,180,1,0,"%","Pontinhos de luz no vestido."],
   ["corpoTom","corpo","Tom do azul",0,100,1,46,"%","Vestido e pele na paleta dela."],
-  ["luzCena","cena","Luz da cena",75,120,1,104,"%","Intensidade da luz principal — o que modela o volume."],
-  ["brilhoBloom","cena","Brilho em volta das luzes",0,140,1,52,"%","Só o resplendor dos neons e lampadinhas."],
-  ["halo","cena","Arcos atrás dela",0,135,1,0,"%","Os arcos concêntricos atrás dela."],
-  ["cipoFolhas","cena","Folhas nos cipós",0,170,1,0,"%","Folhas extras nas cordas."],
-  ["vagalumes","cena","Vagalumes",0,70,1,0,"","Pontinhos de luz no ar."],
+  ["luzCena","cena","Luz da cena",45,160,1,104,"%","Intensidade da luz principal — o que modela o volume."],
+  ["brilhoBloom","cena","Brilho em volta das luzes",0,220,1,52,"%","Só o resplendor dos neons e lampadinhas."],
+  ["halo","cena","Arcos atrás dela",0,200,1,0,"%","Os arcos concêntricos atrás dela."],
+  ["cipoFolhas","cena","Folhas nos cipós",0,280,1,0,"%","Folhas extras nas cordas."],
+  ["vagalumes","cena","Vagalumes",0,140,1,0,"","Pontinhos de luz no ar."],
   ["semente","cena","Variação (semente)",1,999,1,7,"","Muda mechas, vitral e página sem mexer nas proporções."]
 ];
 var CANON={}; PARAMS.forEach(function(p){CANON[p[0]]=p[6];});
 var P=Object.assign({},CANON);
 var PRESETS=[
   {name:"Cânone Ginga",values:{}},
-  {name:"Calma no grimório",values:{inclinacao:16,sorriso:42,olhos:96,lampadaBrilho:65,asaAbertura:58,coracaoPulso:38}},
-  {name:"Trabalhando",values:{inclinacao:16,sorriso:14,olhos:95,olhoDist:106,lampadaBrilho:100,neonForca:80,coracaoPulso:66}},
-  {name:"Careta pro Kura",values:{lingua:88,sorriso:94,olhos:124,asaAbertura:80,asaTam:114,lampadaBrilho:100,equilibrio:24}},
-  {name:"Majestosa vitral",values:{escala:104,halo:124,asaTam:118,asaAbertura:80,vitralCelulas:8,neonForca:80,coracaoTam:128,antenaComp:120,cabeloVolume:115,brilhoBloom:80}},
-  {name:"Sonolenta no balanço",values:{olhos:95,sorriso:30,inclinacao:16,lampadaBrilho:28,asaAbertura:58,coracaoPulso:24,luzCena:75}}
+  {name:"Calma no grimório",values:{inclinacao:12,sorriso:50,olhos:100,lampadaBrilho:65,asaAbertura:62,coracaoPulso:38}},
+  {name:"Trabalhando",values:{inclinacao:12,sorriso:32,olhos:99,olhoDist:105,lampadaBrilho:100,neonForca:74,coracaoPulso:66}},
+  {name:"Careta pro Kura",values:{lingua:88,sorriso:82,olhos:121,asaAbertura:75,asaTam:112,lampadaBrilho:100,equilibrio:11}},
+  {name:"Majestosa vitral",values:{escala:103,halo:100,asaTam:115,asaAbertura:75,vitralCelulas:6,neonForca:74,coracaoTam:123,antenaComp:117,cabeloVolume:110,brilhoBloom:80}},
+  {name:"Sonolenta no balanço",values:{olhos:99,sorriso:42,inclinacao:12,lampadaBrilho:28,asaAbertura:62,coracaoPulso:24,luzCena:90}}
 ];
 
 function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
@@ -405,7 +405,7 @@ function aneis(grupoD,g,linha,forma,n,raio){
 function decorar(){
   var s=P.semente;
   if(mudou("halo",P.halo+"")){
-    [1.25,1.55,1.85].forEach(function(r,i){var m=new THREE.Mesh(new THREE.TorusGeometry(r,0.022,6,90,Math.PI*1.35),new THREE.MeshBasicMaterial({color:i===1?"#c9a25a":"#7fd8ff",transparent:true,opacity:Math.min(1,P.halo/100*0.95),depthTest:false,depthWrite:false}));
+    D.halo.scale.setScalar(0.55+P.halo*0.006);[1.25,1.55,1.85].forEach(function(r,i){var m=new THREE.Mesh(new THREE.TorusGeometry(r,0.03,6,90,Math.PI*1.35),new THREE.MeshBasicMaterial({color:i===1?"#c9a25a":"#7fd8ff",transparent:true,opacity:Math.min(1,P.halo/100*0.95),depthTest:false,depthWrite:false}));
       m.rotation.z=-Math.PI*0.175;m.renderOrder=ORDEM.halo;D.halo.add(m);});
   }
   if(mudou("pernas",P.tarsosComp+"")){
@@ -424,8 +424,8 @@ function decorar(){
   if(mudou("folhas",P.cipoFolhas+"/"+s)){
     var r=mulberry(s*31+5),cordas=[[[79,0],[125,760]],[[118,0],[162,760]],[[690,0],[672,560]],[[832,0],[905,760]]];
     var folha=tela(64,32,function(x){x.fillStyle="#5f8f4e";x.beginPath();x.moveTo(2,16);x.quadraticCurveTo(30,-6,62,16);x.quadraticCurveTo(30,38,2,16);x.fill();x.strokeStyle="#cfe3a0";x.beginPath();x.moveTo(2,16);x.lineTo(60,16);x.stroke();});
-    for(var i=0;i<Math.round(P.cipoFolhas*0.8);i++){
-      var c=cordas[i%4],t=r(),m=new THREE.Mesh(new THREE.PlaneGeometry(0.24,0.12),new THREE.MeshBasicMaterial({map:folha,transparent:true,depthTest:false,depthWrite:false,side:THREE.DoubleSide}));
+    for(var i=0;i<Math.round(P.cipoFolhas*1.3);i++){
+      var c=cordas[i%4],t=r(),m=new THREE.Mesh(new THREE.PlaneGeometry(0.3+r()*0.28,0.15+r()*0.14),new THREE.MeshBasicMaterial({map:folha,transparent:true,depthTest:false,depthWrite:false,side:THREE.DoubleSide}));
       m.position.copy(V(G.livro,lerp(c[0][0],c[1][0],t)+(r()-0.5)*26,lerp(c[0][1],c[1][1],t)));m.rotation.z=(r()-0.5)*2.6;m.renderOrder=ORDEM.folhas;D.folhas.add(m);
     }
     if(!D.folhas.children.length)folha.dispose();
@@ -444,26 +444,26 @@ function decorar(){
   if(mudou("aneisCauda",chaveCabo)&&P.caboSeg!==CANON.caboSeg)aneis(D.aneisCauda,G.cauda,CAUDA,formaCauda,Math.max(3,Math.round(P.caboSeg*0.6)),11);
   if(mudou("bio",P.biolum+"/"+s)){
     var r3=mulberry(s*13+3);
-    for(var k=0;k<Math.round(P.biolum*0.9);k++){var sp=brilho(D.bio,k%3?"#7ff4ff":"#ffb8e4");sp.scale.setScalar(0.07+r3()*0.06);sp.material.opacity=1;sp.position.copy(V(G.corpo,390+r3()*240,575+r3()*115));}
+    for(var k=0;k<Math.round(P.biolum*1.4);k++){var sp=brilho(D.bio,k%3?"#7ff4ff":"#ffb8e4");sp.scale.setScalar(0.09+r3()*0.1);sp.material.opacity=1;sp.position.copy(V(G.corpo,390+r3()*240,575+r3()*115));}
   }
   if(mudou("ar",P.vagalumes+"/"+s)){
     var r4=mulberry(s*7+11);
-    for(var q=0;q<P.vagalumes;q++){var vg=brilho(D.ar,q%4?"#ffe9a0":"#9ff0ff");vg.renderOrder=ORDEM.ar;vg.scale.setScalar(0.05+r4()*0.07);vg.userData={x:(r4()-0.5)*4.6,y:r4()*4.4-0.3,f:r4()*6.28,v:0.3+r4()};vg.position.set(vg.userData.x,vg.userData.y,r4()*0.8-0.4);}
+    for(var q=0;q<P.vagalumes;q++){var vg=brilho(D.ar,q%4?"#ffe9a0":"#9ff0ff");vg.renderOrder=ORDEM.ar;vg.scale.setScalar(0.07+r4()*0.11);vg.userData={x:(r4()-0.5)*4.6,y:r4()*4.4-0.3,f:r4()*6.28,v:0.3+r4()};vg.position.set(vg.userData.x,vg.userData.y,r4()*0.8-0.4);}
   }
 }
 var pronto=false;
 function aplicar(){
   if(!pronto)return;
   var rel=function(k){return P[k]/CANON[k];};
-  rig.scale.setScalar(rel("escala"));rig.position.y=ALVO*(1-rel("escala"));
-  G.livro.scale.setScalar(rel("grimorioTam"));
+  var esc=1+(rel("escala")-1)*1.25;rig.scale.setScalar(esc);rig.position.y=ALVO*(1-esc);
+  G.livro.scale.setScalar(1+(rel("grimorioTam")-1)*1.4);
   var curva=(P.grimorioAbertura-CANON.grimorioAbertura)/100;
-  deformar("livro",function(x,y){var d=(x-500)/480,w=suave(540,660,y);return [x,y-curva*110*d*d*w];});
-  var tr=rel("tronco"),sobe=(tr-1)*150/250;
-  cima.rotation.z=-(P.inclinacao-CANON.inclinacao)*0.0042;
+  deformar("livro",function(x,y){var d=(x-500)/480,w=suave(540,660,y);return [x,y-curva*170*d*d*w];});
+  var tr=1+(rel("tronco")-1)*1.5,sobe=(tr-1)*150/250;
+  cima.rotation.z=-(P.inclinacao-CANON.inclinacao)*0.0075;
   G.corpo.scale.y=tr;
   G.cabeca.position.y=G.cabeca.userData.y+sobe;G.cabeca.scale.setScalar(1+(rel("cabeca")-1)*1.35);
-  var ct=rel("coracaoTam");
+  var ct=1+(rel("coracaoTam")-1)*1.25;
   deformar("corpo",function(x,y){return inchar(x,y,520,622,34,ct);});
   var vol=rel("cabeloVolume");
   deformar("cabeca",function(x,y){ /* só o cabelo cresce, o rosto fica */
@@ -493,8 +493,8 @@ function aplicar(){
     local(g,w[2],w[3],LUZ[w[0]]);
   });
   local(G.corpo,520,622,LUZ.coracao);
-  var tom=(P.corpoTom-CANON.corpoTom)/32;MESHES.corpo.material.uniforms.uTom.value=tom;
-  var luz=0.45+0.55*rel("luzCena"),bl=P.brilhoBloom/CANON.brilhoBloom;
+  var tom=P.corpoTom>=CANON.corpoTom?(P.corpoTom-CANON.corpoTom)/16:(P.corpoTom-CANON.corpoTom)/55;MESHES.corpo.material.uniforms.uTom.value=tom;
+  var luz=Math.max(0.12,1+(rel("luzCena")-1)*1.15),bl=P.brilhoBloom/CANON.brilhoBloom;
   for(var n in MESHES){MESHES[n].material.uniforms.uLight.value=luz;MESHES[n].material.uniforms.uSeed.value=P.semente;}
   var lb=P.lampadaBrilho/100,lt=1+(rel("lampadaTam")-1)*1.2;
   ["antE","antD"].forEach(function(n){LUZ[n].scale.setScalar(0.55*lt*(0.5+0.5*bl)*(0.45+lb));LUZ[n].material.opacity=Math.min(1,lb*0.95)*Math.min(1.6,0.4+0.6*bl);});
@@ -538,7 +538,7 @@ function animate(now){
     G.cabeca.rotation.z=Math.sin(t*0.8)*0.018;
     ["asaE","asaD"].forEach(function(n,i){G[n].rotation.z=(G[n].userData.rz||0)+(i?-1:1)*Math.sin(t*2.1)*0.03;});
     var bate=Math.max(0,Math.sin(t*(1.4+P.coracaoPulso/100*2.4)))*(P.coracaoPulso/100);
-    LUZ.coracao.scale.setScalar(0.36*(P.coracaoTam/CANON.coracaoTam)*(1+bate*0.55));
+    LUZ.coracao.scale.setScalar(0.36*(1+(P.coracaoTam/CANON.coracaoTam-1)*1.25)*(1+bate*(0.35+P.coracaoPulso*0.0034)));
     D.ar.children.forEach(function(s){var u=s.userData;s.position.x=u.x+Math.sin(t*u.v+u.f)*0.16;s.position.y=u.y+Math.sin(t*u.v*1.3+u.f*2)*0.12;});
   }
   renderizarCena();
