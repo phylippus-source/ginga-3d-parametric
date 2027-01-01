@@ -174,11 +174,11 @@ var GROUPS=[
   {id:"cena",title:"Cena"}
 ];
 var PARAMS=[
-  ["escala","corpo","Escala geral",58,128,1,100,"%","Tamanho do organismo inteiro no palco."],
+  ["escala","corpo","Escala geral",58,120,1,100,"%","Tamanho do organismo inteiro no palco."],
   ["cabeca","cabeca","Tamanho da cabeça",88,132,1,108,"%","Cabeçuda fadinha ↔ discreta."],
   ["tronco","corpo","Comprimento do tronco",82,118,1,100,"%","Da cintura aos ombros."],
   ["inclinacao","corpo","Inclinação do corpo",-14,30,1,7,"","Negativo recua, positivo debruça sobre a página."],
-  ["grimorioTam","cena","Tamanho do grimório",82,120,1,100,"%",""],
+  ["grimorioTam","cena","Tamanho do grimório",82,116,1,100,"%",""],
   ["grimorioAbertura","cena","Curvatura das páginas",0,160,1,70,"%","Quanto as páginas curvam nas bordas."],
   ["cabeloVolume","cabelo","Volume do cabelo",84,128,1,102,"%","A nuvem de energia em volta da cabeça."],
   ["cabeloFios","cabelo","Quantidade de mechas",60,190,1,105,"%","Densidade das mechas modeladas."],
@@ -220,7 +220,7 @@ var PRESETS=[
   {name:"Calma no grimório",values:{inclinacao:12,sorriso:50,olhos:100,lampadaBrilho:65,asaAbertura:62,coracaoPulso:38}},
   {name:"Trabalhando",values:{inclinacao:12,sorriso:32,olhos:99,olhoDist:105,lampadaBrilho:100,neonForca:74,coracaoPulso:66}},
   {name:"Careta pro Kura",values:{lingua:88,sorriso:82,olhos:121,asaAbertura:75,asaTam:112,lampadaBrilho:100,equilibrio:11}},
-  {name:"Majestosa vitral",values:{escala:103,halo:100,asaTam:115,asaAbertura:75,vitralCelulas:6,neonForca:74,coracaoTam:123,antenaComp:117,cabeloVolume:110,brilhoBloom:80}},
+  {name:"Majestosa vitral",values:{escala:103,halo:100,asaTam:115,asaAbertura:75,vitralCelulas:9,neonForca:74,coracaoTam:123,antenaComp:117,cabeloVolume:110,brilhoBloom:80}},
   {name:"Sonolenta no balanço",values:{olhos:99,sorriso:42,inclinacao:12,lampadaBrilho:28,asaAbertura:62,coracaoPulso:24,luzCena:90}}
 ];
 
@@ -284,7 +284,7 @@ var FRAG=[
 " if(uTipo==3.0){", /* asas */
 "  c*=1.0+uNeon;vec3 alvo=uTint<0.0?vec3(0.35,0.95,1.0):vec3(1.0,0.45,0.8);c=mix(c,alvo*dot(c,vec3(0.4,0.45,0.25))*1.3,clamp(abs(uTint)*0.85,0.0,0.92));",
 "  if(uCells>0.0){vec2 p=vArt/(320.0/uCells);vec2 i=floor(p),f=fract(p);float d1=8.,d2=8.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(float(x),float(y));vec2 r=g+hash(i+g)-f;float d=dot(r,r);if(d<d1){d2=d1;d1=d;}else if(d<d2)d2=d;}",
-"   vec3 cel=rgb(vec3(fract(0.52+hash(i).x*0.5),0.85,0.98));c=mix(c,cel*dot(c,vec3(0.5,0.5,0.4))*1.7,0.75);c=mix(c,vec3(0.98,0.8,0.35),(1.0-smoothstep(0.005,0.22,d2-d1))*0.95);}}",
+"   vec3 cel=rgb(vec3(fract(0.52+hash(i).x*0.5),0.85,0.98));c=mix(c,cel*dot(c,vec3(0.5,0.5,0.4))*1.45,0.38+0.045*abs(uCells-5.0));c=mix(c,vec3(0.98,0.8,0.35),(1.0-smoothstep(0.005,0.22,d2-d1))*0.95);}}",
 " gl_FragColor=vec4(c*uLight,a);}"].join("\n");
 
 var MESHES={};
@@ -393,19 +393,19 @@ var cache={};
 function mudou(n,chave){if(cache[n]===chave)return false;cache[n]=chave;limpar(D[n]);return true;}
 function V(g,x,y){return new THREE.Vector3(wx(x)-wx(g.userData.px),wy(y)-wy(g.userData.py),0);}
 function aneis(grupoD,g,linha,forma,n,raio){
-  var mat=new THREE.MeshBasicMaterial({color:"#ffd76a",transparent:true,opacity:0.95,depthTest:false,depthWrite:false,side:THREE.DoubleSide});
+  var mat=new THREE.MeshBasicMaterial({color:"#ffd76a",transparent:true,opacity:0.85,depthTest:false,depthWrite:false,side:THREE.DoubleSide});
   for(var i=1;i<n;i++){
     var q=ponto(linha,i/n),l=Math.hypot(q.dx,q.dy)||1,nx=-q.dy/l*raio,ny=q.dx/l*raio;
     var a=forma(q.x+nx,q.y+ny),b=forma(q.x-nx,q.y-ny);
     var va=V(g,a[0],a[1]),vb=V(g,b[0],b[1]),meio=va.clone().add(vb).multiplyScalar(0.5);
-    var comp=va.distanceTo(vb),m=new THREE.Mesh(new THREE.PlaneGeometry(comp,(5+P.caboSeg*0.35)/250),mat);
+    var comp=va.distanceTo(vb),m=new THREE.Mesh(new THREE.PlaneGeometry(comp,(4+P.caboSeg*0.18)/250),mat);
     m.position.copy(meio);m.rotation.z=Math.atan2(vb.y-va.y,vb.x-va.x);m.renderOrder=ORDEM.aneis;grupoD.add(m);
   }
 }
 function decorar(){
   var s=P.semente;
   if(mudou("halo",P.halo+"")){
-    D.halo.scale.setScalar(0.55+P.halo*0.006);[1.25,1.55,1.85].forEach(function(r,i){var m=new THREE.Mesh(new THREE.TorusGeometry(r,0.03,6,90,Math.PI*1.35),new THREE.MeshBasicMaterial({color:i===1?"#c9a25a":"#7fd8ff",transparent:true,opacity:Math.min(1,P.halo/100*0.95),depthTest:false,depthWrite:false}));
+    D.halo.scale.setScalar(0.55+P.halo*0.0045);[1.25,1.55,1.85].forEach(function(r,i){var m=new THREE.Mesh(new THREE.TorusGeometry(r,0.03,6,90,Math.PI*1.35),new THREE.MeshBasicMaterial({color:i===1?"#c9a25a":"#7fd8ff",transparent:true,opacity:Math.min(1,P.halo/100*0.95),depthTest:false,depthWrite:false}));
       m.rotation.z=-Math.PI*0.175;m.renderOrder=ORDEM.halo;D.halo.add(m);});
   }
   if(mudou("pernas",P.tarsosComp+"")){
@@ -416,7 +416,7 @@ function decorar(){
       var g=x.createLinearGradient(12,0,52,0);g.addColorStop(0,"#16386b");g.addColorStop(0.5,"#3f86c9");g.addColorStop(1,"#16386b");x.fillStyle=g;x.fill();x.save();x.clip();
       x.strokeStyle="#e0b25c";x.lineWidth=9;for(var i=20;i<230;i+=38){x.beginPath();x.moveTo(0,i);x.quadraticCurveTo(32,i+20,64,i);x.stroke();}x.restore();});
     [[430,890,-0.07],[560,890,0.07]].forEach(function(p){
-      var comp=190*f/250,geo=new THREE.PlaneGeometry((30+26*Math.min(1,f))/250,comp);geo.translate(0,-comp/2,0);
+      var comp=190*f/250,geo=new THREE.PlaneGeometry((26+34*Math.min(1.6,f))/250,comp);geo.translate(0,-comp/2,0);
       var m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:pata,transparent:true,depthTest:false,depthWrite:false}));
       m.position.set(wx(p[0]),wy(p[1]),0);m.rotation.z=p[2];m.renderOrder=ORDEM.pernas;D.pernas.add(m);
     });
@@ -424,8 +424,8 @@ function decorar(){
   if(mudou("folhas",P.cipoFolhas+"/"+s)){
     var r=mulberry(s*31+5),cordas=[[[79,0],[125,760]],[[118,0],[162,760]],[[690,0],[672,560]],[[832,0],[905,760]]];
     var folha=tela(64,32,function(x){x.fillStyle="#5f8f4e";x.beginPath();x.moveTo(2,16);x.quadraticCurveTo(30,-6,62,16);x.quadraticCurveTo(30,38,2,16);x.fill();x.strokeStyle="#cfe3a0";x.beginPath();x.moveTo(2,16);x.lineTo(60,16);x.stroke();});
-    for(var i=0;i<Math.round(P.cipoFolhas*1.3);i++){
-      var c=cordas[i%4],t=r(),m=new THREE.Mesh(new THREE.PlaneGeometry(0.3+r()*0.28,0.15+r()*0.14),new THREE.MeshBasicMaterial({map:folha,transparent:true,depthTest:false,depthWrite:false,side:THREE.DoubleSide}));
+    for(var i=0;i<Math.round(P.cipoFolhas*0.95);i++){
+      var c=cordas[i%4],t=r(),m=new THREE.Mesh(new THREE.PlaneGeometry(0.26+r()*0.2,0.13+r()*0.1),new THREE.MeshBasicMaterial({map:folha,transparent:true,depthTest:false,depthWrite:false,side:THREE.DoubleSide}));
       m.position.copy(V(G.livro,lerp(c[0][0],c[1][0],t)+(r()-0.5)*26,lerp(c[0][1],c[1][1],t)));m.rotation.z=(r()-0.5)*2.6;m.renderOrder=ORDEM.folhas;D.folhas.add(m);
     }
     if(!D.folhas.children.length)folha.dispose();
@@ -444,7 +444,7 @@ function decorar(){
   if(mudou("aneisCauda",chaveCabo)&&P.caboSeg!==CANON.caboSeg)aneis(D.aneisCauda,G.cauda,CAUDA,formaCauda,Math.max(3,Math.round(P.caboSeg*0.6)),11);
   if(mudou("bio",P.biolum+"/"+s)){
     var r3=mulberry(s*13+3);
-    for(var k=0;k<Math.round(P.biolum*1.4);k++){var sp=brilho(D.bio,k%3?"#7ff4ff":"#ffb8e4");sp.scale.setScalar(0.09+r3()*0.1);sp.material.opacity=1;sp.position.copy(V(G.corpo,390+r3()*240,575+r3()*115));}
+    for(var k=0;k<Math.round(P.biolum*1.1);k++){var sp=brilho(D.bio,k%3?"#7ff4ff":"#ffb8e4");sp.scale.setScalar(0.06+r3()*0.06);sp.material.opacity=0.75;sp.position.copy(V(G.corpo,390+r3()*240,575+r3()*115));}
   }
   if(mudou("ar",P.vagalumes+"/"+s)){
     var r4=mulberry(s*7+11);
@@ -456,7 +456,7 @@ function aplicar(){
   if(!pronto)return;
   var rel=function(k){return P[k]/CANON[k];};
   var esc=1+(rel("escala")-1)*1.25;rig.scale.setScalar(esc);rig.position.y=ALVO*(1-esc);
-  G.livro.scale.setScalar(1+(rel("grimorioTam")-1)*1.4);
+  G.livro.scale.setScalar(1+(rel("grimorioTam")-1)*1.25);
   var curva=(P.grimorioAbertura-CANON.grimorioAbertura)/100;
   deformar("livro",function(x,y){var d=(x-500)/480,w=suave(540,660,y);return [x,y-curva*170*d*d*w];});
   var tr=1+(rel("tronco")-1)*1.5,sobe=(tr-1)*150/250;
@@ -493,8 +493,8 @@ function aplicar(){
     local(g,w[2],w[3],LUZ[w[0]]);
   });
   local(G.corpo,520,622,LUZ.coracao);
-  var tom=P.corpoTom>=CANON.corpoTom?(P.corpoTom-CANON.corpoTom)/16:(P.corpoTom-CANON.corpoTom)/55;MESHES.corpo.material.uniforms.uTom.value=tom;
-  var luz=Math.max(0.12,1+(rel("luzCena")-1)*1.15),bl=P.brilhoBloom/CANON.brilhoBloom;
+  var tom=P.corpoTom>=CANON.corpoTom?(P.corpoTom-CANON.corpoTom)/22:(P.corpoTom-CANON.corpoTom)/55;MESHES.corpo.material.uniforms.uTom.value=tom;
+  var luz=Math.max(0.12,1+(rel("luzCena")-1)*0.95),bl=P.brilhoBloom/CANON.brilhoBloom;
   for(var n in MESHES){MESHES[n].material.uniforms.uLight.value=luz;MESHES[n].material.uniforms.uSeed.value=P.semente;}
   var lb=P.lampadaBrilho/100,lt=1+(rel("lampadaTam")-1)*1.2;
   ["antE","antD"].forEach(function(n){LUZ[n].scale.setScalar(0.55*lt*(0.5+0.5*bl)*(0.45+lb));LUZ[n].material.opacity=Math.min(1,lb*0.95)*Math.min(1.6,0.4+0.6*bl);});
