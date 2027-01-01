@@ -175,23 +175,23 @@ var GROUPS=[
 ];
 var PARAMS=[
   ["escala","corpo","Escala geral",58,120,1,100,"%","Tamanho do organismo inteiro no palco."],
-  ["cabeca","cabeca","Tamanho da cabeça",88,132,1,108,"%","Cabeçuda fadinha ↔ discreta."],
+  ["cabeca","cabeca","Tamanho da cabeça",30,280,1,108,"%","Cabeçuda fadinha ↔ discreta."],
   ["tronco","corpo","Comprimento do tronco",82,118,1,100,"%","Da cintura aos ombros."],
   ["inclinacao","corpo","Inclinação do corpo",-14,30,1,7,"","Negativo recua, positivo debruça sobre a página."],
   ["grimorioTam","cena","Tamanho do grimório",82,116,1,100,"%",""],
   ["grimorioAbertura","cena","Curvatura das páginas",0,160,1,70,"%","Quanto as páginas curvam nas bordas."],
-  ["cabeloVolume","cabelo","Volume do cabelo",84,128,1,102,"%","A nuvem de energia em volta da cabeça."],
-  ["cabeloFios","cabelo","Quantidade de mechas",60,190,1,105,"%","Densidade das mechas modeladas."],
-  ["matizCabelo","cabelo","Cor do cabelo",205,302,1,262,"°","Trava dela: só azul-violeta de energia, 205°–302°."],
-  ["cabeloBrilho","cabelo","Brilho de energia",0,160,1,74,"%","Pontinhas acesas no pixie."],
-  ["olhos","cabeca","Tamanho dos olhos",78,148,1,112,"%","Olhos facetados ocupando a órbita inteira."],
-  ["olhoDist","cabeca","Distância entre os olhos",70,130,1,100,"%",""],
-  ["sorriso","cabeca","Sorriso",-100,140,1,62,"","Negativo vira boquinha preocupada."],
-  ["lingua","cabeca","Língua pra fora",0,140,1,0,"%","A careta clássica."],
-  ["antenaComp","cabeca","Comprimento das antenas",76,140,1,104,"%",""],
-  ["antenaCurva","cabeca","Curvatura das antenas",30,94,1,62,"","Quanto elas arqueiam pros lados."],
-  ["lampadaTam","cabeca","Tamanho das lampadinhas",25,260,1,108,"%","Ciano de um lado, rosa do outro."],
-  ["lampadaBrilho","cabeca","Brilho das lampadinhas",0,160,1,88,"%",""],
+  ["cabeloVolume","cabelo","Volume do cabelo",30,260,1,102,"%","A nuvem de energia em volta da cabeça."],
+  ["cabeloFios","cabelo","Quantidade de mechas",0,500,1,105,"%","Densidade das mechas modeladas."],
+  ["matizCabelo","cabelo","Cor do cabelo",198,310,1,262,"°","Trava dela: só azul-violeta de energia, 198°–310°."],
+  ["cabeloBrilho","cabelo","Brilho de energia",0,400,1,74,"%","Pontinhas acesas no pixie."],
+  ["olhos","cabeca","Tamanho dos olhos",30,300,1,112,"%","Olhos facetados ocupando a órbita inteira."],
+  ["olhoDist","cabeca","Distância entre os olhos",0,240,1,100,"%",""],
+  ["sorriso","cabeca","Sorriso",-300,400,1,62,"","Negativo vira boquinha preocupada."],
+  ["lingua","cabeca","Língua pra fora",0,400,1,0,"%","A careta clássica."],
+  ["antenaComp","cabeca","Comprimento das antenas",25,280,1,104,"%",""],
+  ["antenaCurva","cabeca","Curvatura das antenas",-60,200,1,62,"","Quanto elas arqueiam pros lados."],
+  ["lampadaTam","cabeca","Tamanho das lampadinhas",15,500,1,108,"%","Ciano de um lado, rosa do outro."],
+  ["lampadaBrilho","cabeca","Brilho das lampadinhas",0,400,1,88,"%",""],
   ["caboEspessura","cabo","Espessura do cabo",74,150,1,104,"%","O cabo segmentado da espinha."],
   ["caboCurva","cabo","Curvatura do cabo",28,96,1,62,"","Quanto ele serpenteia até o rabinho."],
   ["caboSeg","cabo","Divisões do cabo",4,52,1,20,"","Anéis coloridos ao longo do cabo."],
@@ -352,12 +352,12 @@ function local(g,x,y,s){s.position.set(wx(x)-wx(g.userData.px),wy(y)-wy(g.userDa
 var LUZ={antE:brilho(G.antE,"#6ff3ff"),antD:brilho(G.antD,"#ff7fc4"),coracao:brilho(G.corpo,"#ff4d8d"),asaE:brilho(G.asaE,"#5fd8ff"),asaD:brilho(G.asaD,"#c58bff")};
 
 /* peças desenhadas por código */
-var bocaTex=document.createElement("canvas");bocaTex.width=288;bocaTex.height=256;
+var bocaTex=document.createElement("canvas");bocaTex.width=288;bocaTex.height=384;
 var bocaMapa=new THREE.CanvasTexture(bocaTex);if(THREE.SRGBColorSpace)bocaMapa.colorSpace=THREE.SRGBColorSpace;
-var bocaNova=new THREE.Mesh(new THREE.PlaneGeometry(144/250,128/250),new THREE.MeshBasicMaterial({map:bocaMapa,transparent:true,depthTest:false,depthWrite:false}));
-bocaNova.renderOrder=ORDEM.boca;bocaNova.position.y=-34/250;G.boca.add(bocaNova);
+var bocaNova=new THREE.Mesh(new THREE.PlaneGeometry(144/250,192/250),new THREE.MeshBasicMaterial({map:bocaMapa,transparent:true,depthTest:false,depthWrite:false}));
+bocaNova.renderOrder=ORDEM.boca;bocaNova.position.y=-66/250;G.boca.add(bocaNova);
 function desenharBoca(){
-  var x=bocaTex.getContext("2d"),s=62+(P.sorriso-62)*1.6,l=P.lingua/100;x.clearRect(0,0,288,256);
+  var x=bocaTex.getContext("2d"),sBruto=62+(P.sorriso-62)*1.6,s=62+260*Math.tanh((sBruto-62)/260),l=P.lingua/100;x.clearRect(0,0,288,384);
   var k=s/62*26,larg=42+Math.abs(s)*0.28;
   if(l>0){x.fillStyle="#e8617f";x.strokeStyle="#7a3040";x.lineWidth=4;x.beginPath();x.moveTo(144-larg*0.42,64+k*0.6);
     x.bezierCurveTo(144-larg*0.5,64+k+l*88,144+larg*0.5,64+k+l*88,144+larg*0.42,64+k*0.6);x.closePath();x.fill();x.stroke();
@@ -472,9 +472,9 @@ function aplicar(){
     var s=1+(vol-1)*w*0.95;return [522+(x-522)*s,440+(y-440)*s];});
   var u=MESHES.cabeca.material.uniforms;
   u.uHue.value=(P.matizCabelo-CANON.matizCabelo)/360;
-  u.uShine.value=clamp((P.cabeloBrilho-CANON.cabeloBrilho)/45,-0.65,1.9);
+  u.uShine.value=clamp((P.cabeloBrilho-CANON.cabeloBrilho)/45,-0.9,4.2);
   u.uThin.value=Math.min(0.68,Math.max(0,1-rel("cabeloFios"))*1.6);
-  var olho=1+(rel("olhos")-1)*1.3,od=(P.olhoDist-CANON.olhoDist)*1.5/250;
+  var olho=1+(rel("olhos")-1)*1.3,odD=(P.olhoDist-CANON.olhoDist)*1.5,od=(odD>=0?78*Math.tanh(odD/78):62*Math.tanh(odD/62))/250;
   G.olhoE.scale.setScalar(olho);G.olhoD.scale.setScalar(olho);
   G.olhoE.position.x=G.olhoE.userData.x-od;G.olhoD.position.x=G.olhoD.userData.x+od;
   var original=P.sorriso===CANON.sorriso&&P.lingua===CANON.lingua;
